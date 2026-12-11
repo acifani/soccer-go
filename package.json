@@ -38,7 +38,7 @@
     "test": "pnpm run lint && pnpm run build:test && node --test \"lib_test/src/**/*.test.js\"",
     "coverage": "pnpm run lint && pnpm run build:test && node --test --experimental-test-coverage --test-coverage-exclude=\"lib_test/src/**/*.test.js\" --test-coverage-exclude=\"lib_test/src/index.js\" --test-coverage-exclude=\"lib_test/src/constants/**\" --test-coverage-exclude=\"lib_test/src/config/**\" \"lib_test/src/**/*.test.js\"",
     "watch": "tsc --pretty --watch",
-    "watch:test": "node scripts/watch-test.mjs",
+    "watch:test": "node --test --watch \"lib_test/src/**/*.test.js\"",
     "start": "pnpm run build && node lib/src/index.js"
   },
   "dependencies": {

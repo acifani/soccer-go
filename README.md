@@ -169,3 +169,14 @@ $ pnpm run coverage    # Generate coverage report
 $ pnpm run lint        # Check code style
 $ pnpm run format      # Auto-format with Prettier
 ```
+
+To re-run the tests while editing, compile them once and start the watcher:
+
+```
+$ pnpm run build:test   # Compile the tests
+$ pnpm run watch:test   # Re-run compiled tests on change
+```
+
+The watcher runs compiled JavaScript, so recompile the tests in a second terminal with
+`pnpm exec tsc -p tsconfig.test.json --watch --preserveWatchOutput`.
+`pnpm run watch` rebuilds the app instead.
