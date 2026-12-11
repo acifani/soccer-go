@@ -1,5 +1,3 @@
 allowBuilds:
   '@parcel/watcher': true
   unrs-resolver: true
-overrides:
-  '@typescript-eslint/utils': 8.75.0

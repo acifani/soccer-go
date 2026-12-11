@@ -23,7 +23,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [20, 22, 24]
+        node-version: [22, 24, 26]
 
     name: build on node ${{ matrix.node-version }}
     steps:
@@ -41,7 +41,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [20.19.0, 22.13.0]
+        node-version: [22.22.2, 24.15.0]
 
     name: smoke on node ${{ matrix.node-version }}
     steps:

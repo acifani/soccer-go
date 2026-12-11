@@ -6,7 +6,7 @@
 
 Requirements:
 
-- [Node.js](https://nodejs.org/en/) 20.19 or later, 22.13 or later, or 24 or later (`^20.19.0 || ^22.13.0 || >=24.0.0`). Those releases load CommonJS and ESM dependencies without a flag.
+- [Node.js](https://nodejs.org/en/) 22.22.2 or later, 24.15.0 or later, or 26 or later (`^22.22.2 || ^24.15.0 || >=26.0.0`). Those releases load CommonJS and ESM dependencies without a flag.
 - [football-data](https://www.football-data.org/) API key, which can be obtained [here](https://www.football-data.org/client/register)
 
 You can install **soccer-go** with `npm` or `yarn`:
