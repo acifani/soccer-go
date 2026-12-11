@@ -3,6 +3,7 @@
   "compilerOptions": {
     "declaration": true,
     "outDir": "./lib",
+    "rootDir": ".",
     "resolveJsonModule": true,
     "isolatedModules": true
   },

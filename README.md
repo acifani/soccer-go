@@ -6,7 +6,7 @@
 
 Requirements:
 
-- [Node.js](https://nodejs.org/en/) >= 20
+- [Node.js](https://nodejs.org/en/) 20.19 or later, 22.13 or later, or 24 or later (`^20.19.0 || ^22.13.0 || >=24.0.0`). Those releases load CommonJS and ESM dependencies without a flag.
 - [football-data](https://www.football-data.org/) API key, which can be obtained [here](https://www.football-data.org/client/register)
 
 You can install **soccer-go** with `npm` or `yarn`:
@@ -139,7 +139,7 @@ Display the top goal scorers for a given league, including goals, assists, penal
 
 ## Development
 
-Use the current [Node.js LTS](https://nodejs.org/en/about/previous-releases) release and pnpm 12.29.0, the version pinned in `packageManager`.
+Use the current [Node.js LTS](https://nodejs.org/en/about/previous-releases) release for development. The published package supports the engine range above. pnpm 12.29.0 is pinned in `packageManager`.
 
 If you want to customize or contribute to this package, then running it locally from source is really easy.
 
