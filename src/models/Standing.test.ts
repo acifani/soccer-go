@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import Standing, { IStandingJson } from './Standing'
 
 describe('Standing', () => {
@@ -25,24 +27,24 @@ describe('Standing', () => {
     it('should construct standing with all properties mapped correctly', () => {
       const standing = new Standing(baseStanding)
 
-      expect(standing.rank).toBe(1)
-      expect(standing.team).toBe('Arsenal FC')
-      expect(standing.playedGames).toBe(20)
-      expect(standing.points).toBe(48)
-      expect(standing.goals).toBe(45)
-      expect(standing.goalsAgainst).toBe(15)
-      expect(standing.goalDifference).toBe(30)
-      expect(standing.wins).toBe(15)
-      expect(standing.draws).toBe(3)
-      expect(standing.losses).toBe(2)
-      expect(standing.form).toBe('W,W,D,W,L')
+      assert.equal(standing.rank, 1)
+      assert.equal(standing.team, 'Arsenal FC')
+      assert.equal(standing.playedGames, 20)
+      assert.equal(standing.points, 48)
+      assert.equal(standing.goals, 45)
+      assert.equal(standing.goalsAgainst, 15)
+      assert.equal(standing.goalDifference, 30)
+      assert.equal(standing.wins, 15)
+      assert.equal(standing.draws, 3)
+      assert.equal(standing.losses, 2)
+      assert.equal(standing.form, 'W,W,D,W,L')
     })
 
     it('should handle null form', () => {
       const standingData = { ...baseStanding, form: null }
       const standing = new Standing(standingData)
 
-      expect(standing.form).toBeNull()
+      assert.equal(standing.form, null)
     })
   })
 
@@ -51,29 +53,28 @@ describe('Standing', () => {
       const standing = new Standing(baseStanding)
       const row = standing.toRow()
 
-      expect(row).toHaveLength(11)
-      expect(row[0]).toBe(1) // rank
-      expect(row[1]).toBe('Arsenal FC') // team
-      expect(row[2]).toBe(20) // playedGames
-      expect(row[3]).toBe(48) // points
-      expect(row[4]).toBe(15) // wins
-      expect(row[5]).toBe(3) // draws
-      expect(row[6]).toBe(2) // losses
-      expect(row[7]).toBe(45) // goals
-      expect(row[8]).toBe(15) // goalsAgainst
-      expect(row[9]).toBe(30) // goalDifference
-      expect(typeof row[10]).toBe('string') // formatted form
+      assert.equal(row.length, 11)
+      assert.equal(row[0], 1) // rank
+      assert.equal(row[1], 'Arsenal FC') // team
+      assert.equal(row[2], 20) // playedGames
+      assert.equal(row[3], 48) // points
+      assert.equal(row[4], 15) // wins
+      assert.equal(row[5], 3) // draws
+      assert.equal(row[6], 2) // losses
+      assert.equal(row[7], 45) // goals
+      assert.equal(row[8], 15) // goalsAgainst
+      assert.equal(row[9], 30) // goalDifference
+      assert.equal(typeof row[10], 'string') // formatted form
     })
 
     it('should format form with colored indicators', () => {
       const standing = new Standing(baseStanding)
       const row = standing.toRow()
 
-      // Form should contain W, D, L characters
-      const formString = row[10] as string
-      expect(formString).toContain('W')
-      expect(formString).toContain('D')
-      expect(formString).toContain('L')
+      const formString = String(row[10])
+      assert.match(formString, /W/)
+      assert.match(formString, /D/)
+      assert.match(formString, /L/)
     })
 
     it('should handle null form by returning empty string', () => {
@@ -81,7 +82,7 @@ describe('Standing', () => {
       const standing = new Standing(standingData)
       const row = standing.toRow()
 
-      expect(row[10]).toBe('')
+      assert.equal(row[10], '')
     })
 
     it('should handle empty form string', () => {
@@ -89,7 +90,7 @@ describe('Standing', () => {
       const standing = new Standing(standingData)
       const row = standing.toRow()
 
-      expect(row[10]).toBe('')
+      assert.equal(row[10], '')
     })
   })
 
@@ -99,10 +100,10 @@ describe('Standing', () => {
       const standing = new Standing(standingData)
       const row = standing.toRow()
 
-      const formString = row[10] as string
-      expect(formString).toContain('W')
-      expect(formString).not.toContain('D')
-      expect(formString).not.toContain('L')
+      const formString = String(row[10])
+      assert.match(formString, /W/)
+      assert.doesNotMatch(formString, /D/)
+      assert.doesNotMatch(formString, /L/)
     })
 
     it('should format only draws', () => {
@@ -110,10 +111,10 @@ describe('Standing', () => {
       const standing = new Standing(standingData)
       const row = standing.toRow()
 
-      const formString = row[10] as string
-      expect(formString).toContain('D')
-      expect(formString).not.toContain('W')
-      expect(formString).not.toContain('L')
+      const formString = String(row[10])
+      assert.match(formString, /D/)
+      assert.doesNotMatch(formString, /W/)
+      assert.doesNotMatch(formString, /L/)
     })
 
     it('should format only losses', () => {
@@ -121,10 +122,10 @@ describe('Standing', () => {
       const standing = new Standing(standingData)
       const row = standing.toRow()
 
-      const formString = row[10] as string
-      expect(formString).toContain('L')
-      expect(formString).not.toContain('W')
-      expect(formString).not.toContain('D')
+      const formString = String(row[10])
+      assert.match(formString, /L/)
+      assert.doesNotMatch(formString, /W/)
+      assert.doesNotMatch(formString, /D/)
     })
 
     it('should format mixed form results', () => {
@@ -132,10 +133,10 @@ describe('Standing', () => {
       const standing = new Standing(standingData)
       const row = standing.toRow()
 
-      const formString = row[10] as string
-      expect(formString).toContain('W')
-      expect(formString).toContain('D')
-      expect(formString).toContain('L')
+      const formString = String(row[10])
+      assert.match(formString, /W/)
+      assert.match(formString, /D/)
+      assert.match(formString, /L/)
     })
   })
 
@@ -155,9 +156,9 @@ describe('Standing', () => {
       }
       const standing = new Standing(standingData)
 
-      expect(standing.rank).toBe(20)
-      expect(standing.points).toBe(9)
-      expect(standing.goalDifference).toBe(-30)
+      assert.equal(standing.rank, 20)
+      assert.equal(standing.points, 9)
+      assert.equal(standing.goalDifference, -30)
     })
 
     it('should handle team with zero stats', () => {
@@ -176,12 +177,12 @@ describe('Standing', () => {
       const standing = new Standing(standingData)
       const row = standing.toRow()
 
-      expect(row[2]).toBe(0) // playedGames
-      expect(row[3]).toBe(0) // points
-      expect(row[4]).toBe(0) // wins
-      expect(row[5]).toBe(0) // draws
-      expect(row[6]).toBe(0) // losses
-      expect(row[10]).toBe('') // empty form
+      assert.equal(row[2], 0) // playedGames
+      assert.equal(row[3], 0) // points
+      assert.equal(row[4], 0) // wins
+      assert.equal(row[5], 0) // draws
+      assert.equal(row[6], 0) // losses
+      assert.equal(row[10], '') // empty form
     })
 
     it('should handle single character in form', () => {
@@ -189,8 +190,8 @@ describe('Standing', () => {
       const standing = new Standing(standingData)
       const row = standing.toRow()
 
-      const formString = row[10] as string
-      expect(formString).toContain('W')
+      const formString = String(row[10])
+      assert.match(formString, /W/)
     })
   })
 })

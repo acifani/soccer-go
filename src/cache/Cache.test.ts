@@ -1,13 +1,22 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { after, describe, it } from 'node:test'
 import Cache from './Cache'
 
-const filePath = process.cwd()
+const filePath = fs.mkdtempSync(path.join(os.tmpdir(), 'soccer-go-cache-'))
+
+after(() => {
+  fs.rmSync(filePath, { recursive: true, force: true })
+})
 
 describe('Cache', () => {
   describe('constructor', () => {
     it('should create file if it does not exist', () => {
       const cache = new Cache(filePath)
 
-      expect(cache.has('a')).toBe(false)
+      assert.equal(cache.has('a'), false)
     })
 
     it('should read existing file if it exists', () => {
@@ -20,7 +29,7 @@ describe('Cache', () => {
       const cache2 = new Cache(filePath)
       const output = cache2.has(key)
 
-      expect(output).toBe(true)
+      assert.equal(output, true)
     })
   })
 
@@ -30,7 +39,7 @@ describe('Cache', () => {
 
       const output = cache.get('i_do_not_exist')
 
-      expect(output).toBeUndefined()
+      assert.equal(output, undefined)
     })
 
     it('should return the item when item does exist', () => {
@@ -41,8 +50,8 @@ describe('Cache', () => {
 
       const output = cache.get(key)
 
-      expect(output).toBeTruthy()
-      expect(output && output.data).toBe(data)
+      assert.ok(output)
+      assert.equal(output && output.data, data)
     })
   })
 
@@ -52,7 +61,7 @@ describe('Cache', () => {
 
       const output = cache.has('i_do_not_exist')
 
-      expect(output).toBe(false)
+      assert.equal(output, false)
     })
 
     it('should return true when item does exist', () => {
@@ -63,7 +72,7 @@ describe('Cache', () => {
 
       const output = cache.has(key)
 
-      expect(output).toBe(true)
+      assert.equal(output, true)
     })
   })
 
@@ -75,7 +84,7 @@ describe('Cache', () => {
 
       const output = cache.add(key, data)
 
-      expect(output.has(key)).toBe(true)
+      assert.equal(output.has(key), true)
     })
   })
 
@@ -88,8 +97,8 @@ describe('Cache', () => {
 
       const output = cache.remove(key)
 
-      expect(output).toBe(true)
-      expect(cache.has(key)).toBe(false)
+      assert.equal(output, true)
+      assert.equal(cache.has(key), false)
     })
   })
 })

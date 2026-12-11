@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": false,
+    "outDir": "./lib_test"
+  },
+  "include": ["src/**/*.test.ts"],
+  "exclude": ["node_modules", "lib", "lib_test"]
+}

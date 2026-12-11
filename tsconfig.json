@@ -8,5 +8,5 @@
     "isolatedModules": true
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "**/*.spec.ts", "lib"]
+  "exclude": ["node_modules", "**/*.test.ts", "lib", "lib_test"]
 }
