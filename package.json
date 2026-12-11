@@ -27,17 +27,18 @@
     "soccer-go": "lib/src/index.js",
     "sgo": "lib/src/index.js"
   },
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "clean": "rimraf lib && rimraf coverage",
     "format": "prettier --write \"src/**/*.ts\"",
     "lint": "eslint --ignore-path .gitignore --ext .ts,.js ./src",
-    "prepublishOnly": "npm run format && npm run build",
-    "prebuild": "npm run clean",
+    "prepublishOnly": "pnpm run format && pnpm run build",
+    "prebuild": "pnpm run clean",
     "build": "tsc --pretty",
-    "pretest": "npm run lint",
+    "pretest": "pnpm run lint",
     "test": "jest",
     "coverage": "jest --coverage",
-    "watch": "npm run build -- --watch",
+    "watch": "pnpm run build -- --watch",
     "watch:test": "jest --watch",
     "start": "ts-node --files src/index.ts"
   },
@@ -45,6 +46,7 @@
     "@commander-js/extra-typings": "^14.0.0",
     "@inquirer/prompts": "^8.1.0",
     "cfonts": "^3.3.1",
+    "commander": "^14.0.0",
     "cli-table3": "^0.6.5",
     "nanospinner": "^1.2.2",
     "picocolors": "^1.1.1",
@@ -70,17 +72,5 @@
   },
   "engines": {
     "node": ">=20.0.0"
-  },
-  "devEngines": {
-    "packageManager": {
-      "name": "npm",
-      "version": "^11",
-      "onFail": "warn"
-    },
-    "runtime": {
-      "name": "node",
-      "version": "^24",
-      "onFail": "warn"
-    }
   }
 }
