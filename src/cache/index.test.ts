@@ -17,9 +17,9 @@ type CachedApiCall = (
   expiry: number,
 ) => Promise<unknown>
 
-const okResponse = (data: unknown): FakeResponse => ({
+const okResponse = (data: unknown, status = 200): FakeResponse => ({
   ok: true,
-  status: 200,
+  status,
   json: async () => data,
 })
 
@@ -266,7 +266,7 @@ describe('cachedApiCall', () => {
 
     it('should handle 201 Created response', async () => {
       const data = { id: 123 }
-      stubFetch(async () => okResponse(data))
+      stubFetch(async () => okResponse(data, 201))
 
       const result = await cachedApiCall('https://api.example.com/success-201', 'token', 1000)
 
