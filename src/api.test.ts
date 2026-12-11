@@ -417,6 +417,26 @@ describe('API functions', () => {
       assert.equal(spinner.error, 1)
     })
 
+    it('should throw NETWORK_UNREACHABLE when fetch wraps the EAI_AGAIN cause', async () => {
+      const dnsError: NodeJS.ErrnoException = {
+        name: 'Error',
+        message: 'getaddrinfo EAI_AGAIN api.football-data.org',
+        code: 'EAI_AGAIN',
+        errno: -3001,
+        syscall: 'getaddrinfo',
+      }
+      mock.method(cache, 'cachedApiCall', async () => {
+        throw new TypeError('fetch failed', { cause: dnsError })
+      })
+
+      await assert.rejects(api.getTeam(1), (error: unknown) => {
+        assert.ok(error instanceof ApplicationError)
+        assert.equal(error.code, ErrorCode.NETWORK_UNREACHABLE)
+        return true
+      })
+      assert.equal(spinner.error, 1)
+    })
+
     it('should rethrow other errors unchanged', async () => {
       const customError = new ApplicationError(ErrorCode.API_RESPONSE_429)
       mock.method(cache, 'cachedApiCall', async () => {

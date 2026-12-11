@@ -17,9 +17,13 @@ export const isErrorNodeSystemError = (
   )
 }
 
+const dnsLookupFailureCodes = new Set(['ENOTFOUND', 'EAI_AGAIN'])
+
 const isDnsLookupFailure = (error: unknown): boolean => {
   return (
-    isErrorNodeSystemError(error) && error.code === 'ENOTFOUND' && error.syscall === 'getaddrinfo'
+    isErrorNodeSystemError(error) &&
+    dnsLookupFailureCodes.has(error.code) &&
+    error.syscall === 'getaddrinfo'
   )
 }
 

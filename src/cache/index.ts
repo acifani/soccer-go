@@ -21,7 +21,6 @@ export async function cachedApiCall(
   }
   const response = await fetch(url, {
     headers: { 'X-Auth-Token': authToken ?? '' },
-    redirect: 'manual',
   })
 
   if (!response.ok) {

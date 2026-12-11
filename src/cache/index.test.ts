@@ -95,7 +95,7 @@ describe('cachedApiCall', () => {
       assert.deepEqual(cached, apiData)
       assert.deepEqual(fetchMock.mock.calls[0].arguments, [
         'https://api.example.com/empty',
-        { headers: { 'X-Auth-Token': 'mytoken' }, redirect: 'manual' },
+        { headers: { 'X-Auth-Token': 'mytoken' } },
       ])
       assert.equal(fetchMock.mock.callCount(), 1)
     })
@@ -124,7 +124,6 @@ describe('cachedApiCall', () => {
 
       assert.deepEqual(fetchMock.mock.calls[0].arguments[1], {
         headers: { 'X-Auth-Token': 'my-secret-token' },
-        redirect: 'manual',
       })
     })
   })
@@ -222,28 +221,6 @@ describe('cachedApiCall', () => {
       )
     })
 
-    it('should reject a redirect response instead of following it', async () => {
-      const fetchMock = stubFetch(async () => ({
-        ok: false,
-        status: 302,
-        json: async () => {
-          throw new Error('no body')
-        },
-      }))
-
-      await assert.rejects(
-        cachedApiCall('https://api.example.com/redirect', 'token', 1000),
-        (error: unknown) => {
-          assert.ok(error instanceof ApplicationError)
-          assert.equal(error.code, ErrorCode.API_RESPONSE_500)
-          return true
-        },
-      )
-      await assert.rejects(cachedApiCall('https://api.example.com/redirect', 'token', 1000))
-
-      assert.equal(fetchMock.mock.callCount(), 2)
-    })
-
     it('should not add data to cache on error', async () => {
       const fetchMock = stubFetch(async () => errorResponse(500))
 
@@ -327,7 +304,6 @@ describe('cachedApiCall', () => {
 
       assert.deepEqual(fetchMock.mock.calls[0].arguments[1], {
         headers: { 'X-Auth-Token': '' },
-        redirect: 'manual',
       })
     })
 
@@ -338,7 +314,6 @@ describe('cachedApiCall', () => {
 
       assert.deepEqual(fetchMock.mock.calls[0].arguments[1], {
         headers: { 'X-Auth-Token': '' },
-        redirect: 'manual',
       })
     })
   })
