@@ -1,13 +1,30 @@
 /**
  * Asserts if a alleged `error` is a Node.js system error.
  */
-export const isErrorNodeSystemError = (error: unknown): error is NodeJS.ErrnoException => {
+export const isErrorNodeSystemError = (
+  error: unknown,
+): error is { code: string; errno: number; syscall: string } => {
+  if (typeof error !== 'object' || error === null) {
+    return false
+  }
   return (
-    'code' in (error as never) &&
-    'errno' in (error as never) &&
-    'code' in (error as never) &&
-    'syscall' in (error as never)
+    'code' in error &&
+    typeof error.code === 'string' &&
+    'errno' in error &&
+    typeof error.errno === 'number' &&
+    'syscall' in error &&
+    typeof error.syscall === 'string'
   )
+}
+
+const isDnsLookupFailure = (error: unknown): boolean => {
+  return (
+    isErrorNodeSystemError(error) && error.code === 'ENOTFOUND' && error.syscall === 'getaddrinfo'
+  )
+}
+
+export const isErrorNetworkUnreachable = (error: unknown): boolean => {
+  return isDnsLookupFailure(error) || (error instanceof Error && isDnsLookupFailure(error.cause))
 }
 
 export enum ErrorCode {

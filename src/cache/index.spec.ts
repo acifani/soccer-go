@@ -84,6 +84,7 @@ describe('cachedApiCall', () => {
       expect(result).toEqual(apiData)
       expect(mockFetch).toHaveBeenCalledWith('https://api.example.com/matches', {
         headers: { 'X-Auth-Token': 'mytoken' },
+        redirect: 'manual',
       })
       expect(mockCacheInstance.add).toHaveBeenCalledWith('https://api.example.com/matches', apiData)
     })
@@ -259,6 +260,20 @@ describe('cachedApiCall', () => {
       ).rejects.toMatchObject({
         code: ErrorCode.API_RESPONSE_500,
       })
+    })
+
+    it('should reject a redirect response instead of following it', async () => {
+      mockFetch.mockResolvedValue(
+        new Response(null, { status: 302, headers: { Location: '/matches' } }),
+      )
+
+      await expect(
+        cachedApiCall('https://api.example.com/redirect', 'token', 1000),
+      ).rejects.toMatchObject({
+        code: ErrorCode.API_RESPONSE_500,
+      })
+
+      expect(mockCacheInstance.add).not.toHaveBeenCalled()
     })
 
     it('should not add data to cache on error', async () => {

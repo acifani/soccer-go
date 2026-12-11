@@ -351,6 +351,25 @@ describe('API functions', () => {
       expect(mockSpinner.error).toHaveBeenCalled()
     })
 
+    it('should throw NETWORK_UNREACHABLE when fetch wraps the ENOTFOUND cause', async () => {
+      const dnsError: NodeJS.ErrnoException = {
+        name: 'Error',
+        message: 'getaddrinfo ENOTFOUND api.football-data.org',
+        code: 'ENOTFOUND',
+        errno: -3008,
+        syscall: 'getaddrinfo',
+      }
+      mockCachedApiCall.mockRejectedValue(new TypeError('fetch failed', { cause: dnsError }))
+
+      const request = getTeam(1)
+
+      await expect(request).rejects.toBeInstanceOf(ApplicationError)
+      await expect(request).rejects.toMatchObject({
+        code: ErrorCode.NETWORK_UNREACHABLE,
+      })
+      expect(mockSpinner.error).toHaveBeenCalled()
+    })
+
     it('should rethrow other errors unchanged', async () => {
       const customError = new ApplicationError(ErrorCode.API_RESPONSE_429)
       mockCachedApiCall.mockRejectedValue(customError)

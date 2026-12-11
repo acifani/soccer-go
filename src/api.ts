@@ -4,7 +4,7 @@ import { cachedApiCall } from './cache'
 import cfg from './config'
 import { IFixtureJson, IStandingsJson, ITeamJson, Team } from './models'
 import { IScorersResponseJson } from './models/Scorer'
-import { ApplicationError, ErrorCode, isErrorNodeSystemError } from './utils/errors'
+import { ApplicationError, ErrorCode, isErrorNetworkUnreachable } from './utils/errors'
 import { getDateWithOffset } from './utils/date-format'
 
 export async function getMatchday(leagueCode: string): Promise<IFixtureJson[]> {
@@ -83,11 +83,7 @@ async function callApi(url: string, placeholder: string, expiry: number): Promis
     return response
   } catch (error: unknown) {
     spinner.error()
-    if (
-      isErrorNodeSystemError(error) &&
-      error.code === 'ENOTFOUND' &&
-      error.syscall === 'getaddrinfo'
-    ) {
+    if (isErrorNetworkUnreachable(error)) {
       throw new ApplicationError(ErrorCode.NETWORK_UNREACHABLE)
     }
     throw error

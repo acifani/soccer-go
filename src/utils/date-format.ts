@@ -26,6 +26,7 @@ export function formatPlayerDate(dateOfBirth: string): string {
     month: '2-digit',
     day: '2-digit',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(dateOfBirth))
 }
 
@@ -35,6 +36,6 @@ export function formatPlayerDate(dateOfBirth: string): string {
  */
 export function getDateWithOffset(days: number): string {
   const date = new Date()
-  date.setDate(date.getDate() + days)
+  date.setUTCDate(date.getUTCDate() + days)
   return date.toISOString().split('T')[0]
 }

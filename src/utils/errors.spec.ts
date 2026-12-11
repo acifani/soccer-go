@@ -25,16 +25,22 @@ describe('isErrorNodeSystemError', () => {
     expect(isErrorNodeSystemError(error)).toBe(false)
   })
 
-  it('should throw TypeError for string (current behavior)', () => {
-    expect(() => isErrorNodeSystemError('error string')).toThrow(TypeError)
+  it('should return false for string instead of throwing', () => {
+    expect(isErrorNodeSystemError('error string')).toBe(false)
   })
 
-  it('should throw TypeError for null (current behavior)', () => {
-    expect(() => isErrorNodeSystemError(null)).toThrow(TypeError)
+  it('should return false for null instead of throwing', () => {
+    expect(isErrorNodeSystemError(null)).toBe(false)
   })
 
   it('should return false for object missing system error properties', () => {
     const error = { code: 'SOME_CODE', message: 'Some message' }
+
+    expect(isErrorNodeSystemError(error)).toBe(false)
+  })
+
+  it('should return false when system error fields have the wrong types', () => {
+    const error = { code: 'ENOENT', errno: '-2', syscall: 'open' }
 
     expect(isErrorNodeSystemError(error)).toBe(false)
   })
