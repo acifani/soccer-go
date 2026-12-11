@@ -139,7 +139,7 @@ describe('formatErrorForPrinting', () => {
 
     assert.match(result, /SOCCER_GO_API_KEY environment variable not set/)
     assert.match(result, /export SOCCER_GO_API_KEY/)
-    assert.ok(result.includes('https://www.football-data.org/client/register'))
+    assert.match(result, /https:\/\/www\.football-data\.org\/client\/register/)
   })
 
   it('should format API_KEY_INVALID error with verification instructions', () => {
