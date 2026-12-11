@@ -1,4 +1,4 @@
-import pc from 'picocolors'
+import { styleText } from 'node:util'
 import Table from 'cli-table3'
 import cfg from '../config'
 import { formatFixtureDate } from '../utils/date-format'
@@ -143,21 +143,21 @@ export default class Fixture implements IRowable {
   public toRow(): Table.Cell[] {
     let homeTeam = this.home.team
     if (this.home.goals > this.away.goals) {
-      homeTeam = pc.bold(homeTeam)
+      homeTeam = styleText('bold', homeTeam)
     }
 
     let awayTeam = this.away.team
     if (this.away.goals > this.home.goals) {
-      awayTeam = pc.bold(awayTeam)
+      awayTeam = styleText('bold', awayTeam)
     }
 
-    let score = pc.bold(`${this.home.goals} - ${this.away.goals}`)
+    let score = styleText('bold', `${this.home.goals} - ${this.away.goals}`)
     if (
       [Status.Scheduled, Status.Timed, Status.Cancelled, Status.Postponed].includes(this.status)
     ) {
       score = ''
     } else if (this.status === Status.InPlay) {
-      score = pc.green(score)
+      score = styleText('green', score)
     }
 
     return [

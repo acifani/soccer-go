@@ -1,5 +1,5 @@
 import cfonts from 'cfonts'
-import pc from 'picocolors'
+import { styleText } from 'node:util'
 import * as api from '../api'
 import { Fixture, FixtureDetails, Player, Team } from '../models'
 import {
@@ -43,49 +43,55 @@ export const printTeam = async (
 
 function printTeamDetails(team: Team): void {
   // Header with full name
-  console.log(pc.cyan(pc.bold(`\n📋 ${team.name}`)))
-  console.log(pc.dim('─'.repeat(60)))
+  console.log(styleText('cyan', styleText('bold', `\n📋 ${team.name}`)))
+  console.log(styleText('dim', '─'.repeat(60)))
 
   const infoItems: string[] = []
 
   if (team.founded) {
-    infoItems.push(`${pc.yellow('⚡')} Founded ${pc.bold(team.founded.toString())}`)
+    infoItems.push(
+      `${styleText('yellow', '⚡')} Founded ${styleText('bold', team.founded.toString())}`,
+    )
   }
 
   if (team.venue) {
-    infoItems.push(`${pc.green('🏟️ ')} ${team.venue}`)
+    infoItems.push(`${styleText('green', '🏟️ ')} ${team.venue}`)
   }
 
   if (team.clubColors) {
-    infoItems.push(`${pc.magenta('🎨')} ${team.clubColors}`)
+    infoItems.push(`${styleText('magenta', '🎨')} ${team.clubColors}`)
   }
 
   if (infoItems.length > 0) {
-    console.log(infoItems.join(pc.dim(' • ')))
+    console.log(infoItems.join(styleText('dim', ' • ')))
   }
 
   const secondLine: string[] = []
 
   if (team.website) {
     const cleanWebsite = team.website.replace(/^https?:\/\//, '').replace(/\/$/, '')
-    secondLine.push(`${pc.blue('🌐')} ${cleanWebsite}`)
+    secondLine.push(`${styleText('blue', '🌐')} ${cleanWebsite}`)
   }
 
   if (team.coach) {
     const contractEnd = team.coach.contract.until
-    secondLine.push(`${pc.cyan('👤')} ${team.coach.name} ${pc.dim(`(until ${contractEnd})`)}`)
+    secondLine.push(
+      `${styleText('cyan', '👤')} ${team.coach.name} ${styleText('dim', `(until ${contractEnd})`)}`,
+    )
   }
 
   if (secondLine.length > 0) {
-    console.log(secondLine.join(pc.dim(' • ')))
+    console.log(secondLine.join(styleText('dim', ' • ')))
   }
 
   if (team.runningCompetitions?.length > 0) {
-    const competitions = team.runningCompetitions.map((c) => pc.bold(c.name)).join(pc.dim(', '))
-    console.log(`${pc.yellow('🏆')} ${competitions}`)
+    const competitions = team.runningCompetitions
+      .map((c) => styleText('bold', c.name))
+      .join(styleText('dim', ', '))
+    console.log(`${styleText('yellow', '🏆')} ${competitions}`)
   }
 
-  console.log(pc.dim('─'.repeat(60)))
+  console.log(styleText('dim', '─'.repeat(60)))
   console.log()
 }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { Command } from '@commander-js/extra-typings'
-import pc from 'picocolors'
+import { styleText } from 'node:util'
 import pkg from '../package.json'
 import * as commands from './commands'
 import { getLeagueByName } from './constants/leagues'
@@ -51,17 +51,17 @@ const askQuestions = async (): Promise<void> => {
       'after',
       `
 Examples:
-  ${pc.green('sgo')}                       Run in interactive mode
-  ${pc.green('sgo standings PL')}          Show Premier League table
-  ${pc.green('sgo scorers PL')}            Show Premier League top scorers
-  ${pc.green('sgo matchday SA')}           Show Serie A matchday fixtures
-  ${pc.green('sgo team PL arsenal -f')}    Show Arsenal fixtures
+  ${styleText('green', 'sgo')}                       Run in interactive mode
+  ${styleText('green', 'sgo standings PL')}          Show Premier League table
+  ${styleText('green', 'sgo scorers PL')}            Show Premier League top scorers
+  ${styleText('green', 'sgo matchday SA')}           Show Serie A matchday fixtures
+  ${styleText('green', 'sgo team PL arsenal -f')}    Show Arsenal fixtures
 
 League Codes:
   PL (Premier League), SA (Serie A), BL1 (Bundesliga),
   PD (La Liga), FL1 (Ligue 1), CL (Champions League), etc.
 
-Run ${pc.cyan('sgo')} with no arguments for interactive mode.
+Run ${styleText('cyan', 'sgo')} with no arguments for interactive mode.
 `,
     )
 
@@ -75,7 +75,7 @@ Run ${pc.cyan('sgo')} with no arguments for interactive mode.
       `
 Example:
 
-  ${pc.green('sgo s SA')}    Print Serie A table
+  ${styleText('green', 'sgo s SA')}    Print Serie A table
 `,
     )
     .action((league) => commands.printStandings(league).catch(handleCommandError))
@@ -90,8 +90,8 @@ Example:
       'after',
       `
 Example:
-  ${pc.green('sgo m SA')}          Print Serie A matchday
-  ${pc.green('sgo m PL --details')} Print with additional details (referee)
+  ${styleText('green', 'sgo m SA')}          Print Serie A matchday
+  ${styleText('green', 'sgo m PL --details')} Print with additional details (referee)
 `,
     )
     .action((league, opts) =>
@@ -107,7 +107,7 @@ Example:
       'after',
       `
 Example:
-  ${pc.green('sgo sc PL')}    Print Premier League top scorers
+  ${styleText('green', 'sgo sc PL')}    Print Premier League top scorers
 `,
     )
     .action((league) => commands.printScorers(league).catch(handleCommandError))
@@ -125,8 +125,8 @@ Example:
       'after',
       `
 Example:
-  ${pc.green('sgo t SA roma -f')}             Print AS Roma fixtures
-  ${pc.green('sgo t PD "real madrid" -p')}    Print Real Madrid players
+  ${styleText('green', 'sgo t SA roma -f')}             Print AS Roma fixtures
+  ${styleText('green', 'sgo t PD "real madrid" -p')}    Print Real Madrid players
 `,
     )
     .action((league, team, opts) =>

@@ -1,4 +1,4 @@
-import pc from 'picocolors'
+import { styleText } from 'node:util'
 import updateCheck from 'update-check'
 
 let didCheckForUpdate = false
@@ -11,8 +11,8 @@ export async function checkForUpdates(manifest: Record<string, unknown>) {
     if (result) {
       console.log(
         '\n',
-        pc.bgRed(pc.bold(' UPDATE ')),
-        `📦 Update available for ${pc.bold('soccer-go')}: ${manifest.version} → ${result.latest}\n`,
+        styleText('bgRed', styleText('bold', ' UPDATE ')),
+        `📦 Update available for ${styleText('bold', 'soccer-go')}: ${manifest.version} → ${result.latest}\n`,
       )
     }
   } catch {
