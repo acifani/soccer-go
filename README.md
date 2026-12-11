@@ -6,7 +6,7 @@
 
 Requirements:
 
-- [Node.js](https://nodejs.org/en/) 22.22.2 or later, 24.15.0 or later, or 26 or later (`^22.22.2 || ^24.15.0 || >=26.0.0`). Those releases load CommonJS and ESM dependencies without a flag.
+- [Node.js](https://nodejs.org/en/) 22.22.2 or later, 24.15.0 or later, or 26 or later (`^22.22.2 || ^24.15.0 || >=26.0.0`).
 - [football-data](https://www.football-data.org/) API key, which can be obtained [here](https://www.football-data.org/client/register)
 
 You can install **soccer-go** with `npm` or `yarn`:
@@ -139,7 +139,7 @@ Display the top goal scorers for a given league, including goals, assists, penal
 
 ## Development
 
-Use the current [Node.js LTS](https://nodejs.org/en/about/previous-releases) release for development. The published package supports the engine range above. pnpm 12.29.0 is pinned in `packageManager`.
+Use the current [Node.js LTS](https://nodejs.org/en/about/previous-releases) release for development.
 
 If you want to customize or contribute to this package, then running it locally from source is really easy.
 
@@ -169,14 +169,3 @@ $ pnpm run coverage    # Generate coverage report
 $ pnpm run lint        # Check code style
 $ pnpm run format      # Auto-format with Prettier
 ```
-
-To re-run the tests while editing, compile them once and start the watcher:
-
-```
-$ pnpm run build:test   # Compile the tests
-$ pnpm run watch:test   # Re-run compiled tests on change
-```
-
-The watcher runs compiled JavaScript, so recompile the tests in a second terminal with
-`pnpm exec tsc -p tsconfig.test.json --watch --preserveWatchOutput`.
-`pnpm run watch` rebuilds the app instead.
