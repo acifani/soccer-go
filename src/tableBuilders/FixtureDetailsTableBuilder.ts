@@ -1,4 +1,4 @@
-import pc from 'picocolors'
+import { styleText } from 'node:util'
 import Table from 'cli-table3'
 import { FixtureDetails } from '../models'
 import { IFixtureJson } from '../models/Fixture'
@@ -8,12 +8,12 @@ export class FixtureDetailsTableBuilder extends BaseTableBuilder<IFixtureJson, F
   public buildTableHeader(): Table.GenericTable<Table.HorizontalTableRow> {
     return new Table({
       head: [
-        pc.bold('Home - Away'),
-        pc.bold('Score'),
-        pc.bold('Status'),
-        pc.bold('Date'),
-        pc.bold('Stage'),
-        pc.bold('Referee'),
+        styleText('bold', 'Home - Away'),
+        styleText('bold', 'Score'),
+        styleText('bold', 'Status'),
+        styleText('bold', 'Date'),
+        styleText('bold', 'Stage'),
+        styleText('bold', 'Referee'),
       ],
       style: { head: [], border: [] },
     }) as Table.GenericTable<Table.HorizontalTableRow>

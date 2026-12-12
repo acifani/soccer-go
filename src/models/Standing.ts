@@ -1,5 +1,5 @@
 import Table from 'cli-table3'
-import pc from 'picocolors'
+import { styleText } from 'node:util'
 import { IRowable } from '../tableBuilders/BaseTableBuilder'
 import { Stage } from './Fixture'
 
@@ -75,15 +75,15 @@ interface ITeam {
 }
 
 const formatters = {
-  W: pc.bgGreen,
-  D: pc.bgYellow,
-  L: pc.bgRed,
-}
+  W: 'bgGreen',
+  D: 'bgYellow',
+  L: 'bgRed',
+} as const
 
 function formatForm(form: string | null): string {
   if (!form) {
     return ''
   }
   const results = form.split(',') as Array<'W' | 'D' | 'L'>
-  return results.map((r) => formatters[r](' ' + pc.bold(r) + ' ')).join(' ')
+  return results.map((r) => styleText(formatters[r], ' ' + styleText('bold', r) + ' ')).join(' ')
 }

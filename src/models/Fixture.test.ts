@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import Fixture, { Status, Stage, stageDisplayString, IFixtureJson } from './Fixture'
 
 describe('Fixture', () => {
@@ -7,6 +9,7 @@ describe('Fixture', () => {
     status: Status.Scheduled,
     matchday: 20,
     stage: Stage.RegularSeason,
+    venue: null,
     homeTeam: { id: 57, name: 'Arsenal FC' },
     awayTeam: { id: 61, name: 'Chelsea FC' },
     referees: [
@@ -29,34 +32,34 @@ describe('Fixture', () => {
     it('should construct fixture with all properties', () => {
       const fixture = new Fixture(baseFixture)
 
-      expect(fixture.id).toBe(1)
-      expect(fixture.home.team).toBe('Arsenal FC')
-      expect(fixture.away.team).toBe('Chelsea FC')
-      expect(fixture.matchday).toBe(20)
-      expect(fixture.stage).toBe(Stage.RegularSeason)
-      expect(fixture.status).toBe(Status.Scheduled)
-      expect(fixture.date).toEqual(new Date('2024-01-15T15:00:00Z'))
+      assert.equal(fixture.id, 1)
+      assert.equal(fixture.home.team, 'Arsenal FC')
+      assert.equal(fixture.away.team, 'Chelsea FC')
+      assert.equal(fixture.matchday, 20)
+      assert.equal(fixture.stage, Stage.RegularSeason)
+      assert.equal(fixture.status, Status.Scheduled)
+      assert.deepEqual(fixture.date, new Date('2024-01-15T15:00:00Z'))
     })
 
     it('should generate correct links', () => {
       const fixture = new Fixture(baseFixture)
 
-      expect(fixture.links.self).toContain('/matches/1')
-      expect(fixture.links.homeTeam).toContain('/teams/57')
-      expect(fixture.links.awayTeam).toContain('/teams/61')
+      assert.match(fixture.links.self, /\/matches\/1/)
+      assert.match(fixture.links.homeTeam, /\/teams\/57/)
+      assert.match(fixture.links.awayTeam, /\/teams\/61/)
     })
 
     it('should handle null matchday', () => {
       const fixtureData = { ...baseFixture, matchday: null }
       const fixture = new Fixture(fixtureData)
 
-      expect(fixture.matchday).toBeNull()
+      assert.equal(fixture.matchday, null)
     })
 
     it('should extract referee from referees array', () => {
       const fixture = new Fixture(baseFixture)
 
-      expect(fixture.referee).toEqual({
+      assert.deepEqual(fixture.referee, {
         id: 11580,
         name: 'Anthony Taylor',
         type: 'REFEREE',
@@ -68,14 +71,14 @@ describe('Fixture', () => {
       const fixtureData = { ...baseFixture, referees: undefined }
       const fixture = new Fixture(fixtureData)
 
-      expect(fixture.referee).toBeNull()
+      assert.equal(fixture.referee, null)
     })
 
     it('should handle empty referees array', () => {
       const fixtureData = { ...baseFixture, referees: [] }
       const fixture = new Fixture(fixtureData)
 
-      expect(fixture.referee).toBeNull()
+      assert.equal(fixture.referee, null)
     })
 
     it('should extract only REFEREE type from referees', () => {
@@ -89,8 +92,8 @@ describe('Fixture', () => {
       }
       const fixture = new Fixture(fixtureData)
 
-      expect(fixture.referee?.name).toBe('Main Ref')
-      expect(fixture.referee?.nationality).toBe('Italy')
+      assert.equal(fixture.referee?.name, 'Main Ref')
+      assert.equal(fixture.referee?.nationality, 'Italy')
     })
   })
 
@@ -109,8 +112,8 @@ describe('Fixture', () => {
       }
       const fixture = new Fixture(fixtureData)
 
-      expect(fixture.home.goals).toBe(3)
-      expect(fixture.away.goals).toBe(1)
+      assert.equal(fixture.home.goals, 3)
+      assert.equal(fixture.away.goals, 1)
     })
 
     it('should use regularTime when fullTime is null but regularTime exists', () => {
@@ -127,8 +130,8 @@ describe('Fixture', () => {
       }
       const fixture = new Fixture(fixtureData)
 
-      expect(fixture.home.goals).toBe(2)
-      expect(fixture.away.goals).toBe(3)
+      assert.equal(fixture.home.goals, 2)
+      assert.equal(fixture.away.goals, 3)
     })
 
     it('should use halfTime when fullTime and regularTime are null', () => {
@@ -144,15 +147,15 @@ describe('Fixture', () => {
       }
       const fixture = new Fixture(fixtureData)
 
-      expect(fixture.home.goals).toBe(1)
-      expect(fixture.away.goals).toBe(2)
+      assert.equal(fixture.home.goals, 1)
+      assert.equal(fixture.away.goals, 2)
     })
 
     it('should default to 0-0 when no scores available', () => {
       const fixture = new Fixture(baseFixture)
 
-      expect(fixture.home.goals).toBe(0)
-      expect(fixture.away.goals).toBe(0)
+      assert.equal(fixture.home.goals, 0)
+      assert.equal(fixture.away.goals, 0)
     })
   })
 
@@ -161,12 +164,12 @@ describe('Fixture', () => {
       const fixture = new Fixture(baseFixture)
       const row = fixture.toRow()
 
-      expect(row[0]).toContain('Arsenal FC - Chelsea FC')
-      expect(row[1]).toBe('') // No score for scheduled
-      expect(row[2]).toBe('Scheduled')
-      expect(row[3]).toBeTruthy() // Date formatted in user's locale
-      expect(row[3].length).toBeGreaterThan(10)
-      expect(row[4]).toBe('Regular season')
+      assert.match(String(row[0]), /Arsenal FC - Chelsea FC/)
+      assert.equal(row[1], '') // No score for scheduled
+      assert.equal(row[2], 'Scheduled')
+      assert.ok(row[3]) // Date formatted in user's locale
+      assert.ok(String(row[3]).length > 10)
+      assert.equal(row[4], 'Regular season')
     })
 
     it('should format finished match with bold winner (home)', () => {
@@ -185,9 +188,9 @@ describe('Fixture', () => {
       const row = fixture.toRow()
 
       // Home team should be bold (contains ANSI codes)
-      expect(row[0]).toMatch(/Arsenal FC/)
-      expect(row[1]).toContain('3 - 1')
-      expect(row[2]).toBe('Finished')
+      assert.match(String(row[0]), /Arsenal FC/)
+      assert.match(String(row[1]), /3 - 1/)
+      assert.equal(row[2], 'Finished')
     })
 
     it('should format finished match with bold winner (away)', () => {
@@ -206,8 +209,8 @@ describe('Fixture', () => {
       const row = fixture.toRow()
 
       // Away team should be bold
-      expect(row[0]).toMatch(/Chelsea FC/)
-      expect(row[1]).toContain('1 - 3')
+      assert.match(String(row[0]), /Chelsea FC/)
+      assert.match(String(row[1]), /1 - 3/)
     })
 
     it('should format in-play match with green score', () => {
@@ -225,8 +228,8 @@ describe('Fixture', () => {
       const row = fixture.toRow()
 
       // Should contain green color codes
-      expect(row[1]).toMatch(/1 - 1/)
-      expect(row[2]).toBe('Playing')
+      assert.match(String(row[1]), /1 - 1/)
+      assert.equal(row[2], 'Playing')
     })
 
     it('should show empty score for cancelled match', () => {
@@ -237,8 +240,8 @@ describe('Fixture', () => {
       const fixture = new Fixture(fixtureData)
       const row = fixture.toRow()
 
-      expect(row[1]).toBe('')
-      expect(row[2]).toBe('Canceled')
+      assert.equal(row[1], '')
+      assert.equal(row[2], 'Canceled')
     })
 
     it('should show empty score for postponed match', () => {
@@ -249,8 +252,8 @@ describe('Fixture', () => {
       const fixture = new Fixture(fixtureData)
       const row = fixture.toRow()
 
-      expect(row[1]).toBe('')
-      expect(row[2]).toBe('Postponed')
+      assert.equal(row[1], '')
+      assert.equal(row[2], 'Postponed')
     })
 
     it('should show empty score for timed match', () => {
@@ -261,8 +264,8 @@ describe('Fixture', () => {
       const fixture = new Fixture(fixtureData)
       const row = fixture.toRow()
 
-      expect(row[1]).toBe('')
-      expect(row[2]).toBe('Timed')
+      assert.equal(row[1], '')
+      assert.equal(row[2], 'Timed')
     })
 
     it('should format date correctly', () => {
@@ -274,9 +277,9 @@ describe('Fixture', () => {
       const row = fixture.toRow()
 
       // Should contain a formatted date string
-      expect(row[3]).toBeTruthy()
-      expect(typeof row[3]).toBe('string')
-      expect(row[3].length).toBeGreaterThan(10)
+      assert.ok(row[3])
+      assert.equal(typeof row[3], 'string')
+      assert.ok(String(row[3]).length > 10)
     })
 
     it('should use display string for known stage', () => {
@@ -287,7 +290,7 @@ describe('Fixture', () => {
       const fixture = new Fixture(fixtureData)
       const row = fixture.toRow()
 
-      expect(row[4]).toBe('Final')
+      assert.equal(row[4], 'Final')
     })
 
     it('should use raw value for unknown stage', () => {
@@ -298,7 +301,7 @@ describe('Fixture', () => {
       const fixture = new Fixture(fixtureData)
       const row = fixture.toRow()
 
-      expect(row[4]).toBe('UNKNOWN_STAGE')
+      assert.equal(row[4], 'UNKNOWN_STAGE')
     })
 
     it('should handle draw with no bold teams', () => {
@@ -317,8 +320,8 @@ describe('Fixture', () => {
       const row = fixture.toRow()
 
       // Neither team should be bold (no winner)
-      expect(row[0]).toBe('Arsenal FC - Chelsea FC')
-      expect(row[1]).toContain('2 - 2')
+      assert.equal(row[0], 'Arsenal FC - Chelsea FC')
+      assert.match(String(row[1]), /2 - 2/)
     })
   })
 
@@ -337,8 +340,8 @@ describe('Fixture', () => {
       const fixture = new Fixture(fixtureData)
       const row = fixture.toRow()
 
-      expect(row[2]).toBe('Paused')
-      expect(row[1]).toContain('1 - 0')
+      assert.equal(row[2], 'Paused')
+      assert.match(String(row[1]), /1 - 0/)
     })
 
     it('should handle extra time status', () => {
@@ -356,7 +359,7 @@ describe('Fixture', () => {
       const fixture = new Fixture(fixtureData)
       const row = fixture.toRow()
 
-      expect(row[2]).toBe('Extra time')
+      assert.equal(row[2], 'Extra time')
     })
 
     it('should handle penalty shootout status', () => {
@@ -375,7 +378,7 @@ describe('Fixture', () => {
       const fixture = new Fixture(fixtureData)
       const row = fixture.toRow()
 
-      expect(row[2]).toBe('Penalties')
+      assert.equal(row[2], 'Penalties')
     })
   })
 
@@ -392,8 +395,8 @@ describe('Fixture', () => {
       ]
 
       stages.forEach((stage) => {
-        expect(stageDisplayString[stage]).toBeDefined()
-        expect(stageDisplayString[stage].length).toBeGreaterThan(0)
+        assert.ok(stageDisplayString[stage])
+        assert.ok(stageDisplayString[stage].length > 0)
       })
     })
   })

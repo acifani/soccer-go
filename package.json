@@ -19,68 +19,50 @@
     "typescript"
   ],
   "files": [
-    "lib"
+    "lib/src",
+    "lib/package.json"
   ],
-  "main": "lib/index.js",
-  "typings": "lib/index.d.ts",
   "bin": {
     "soccer-go": "lib/src/index.js",
     "sgo": "lib/src/index.js"
   },
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
-    "clean": "rimraf lib && rimraf coverage",
+    "clean": "rm -rf lib lib_test coverage",
+    "clean:lib": "rm -rf lib",
     "format": "prettier --write \"src/**/*.ts\"",
-    "lint": "eslint --ignore-path .gitignore --ext .ts,.js ./src",
-    "prepublishOnly": "npm run format && npm run build",
-    "prebuild": "npm run clean",
+    "lint": "eslint src",
+    "prepack": "pnpm run clean:lib && pnpm run build",
     "build": "tsc --pretty",
-    "pretest": "npm run lint",
-    "test": "jest",
-    "coverage": "jest --coverage",
-    "watch": "npm run build -- --watch",
-    "watch:test": "jest --watch",
-    "start": "ts-node --files src/index.ts"
+    "build:test": "rm -rf lib_test && tsc -p tsconfig.test.json --pretty",
+    "test": "pnpm run lint && pnpm run build:test && node --test \"lib_test/src/**/*.test.js\"",
+    "coverage": "pnpm run build:test && node --test --experimental-test-coverage \"lib_test/src/**/*.test.js\"",
+    "watch": "tsc --pretty --watch",
+    "watch:test": "node --test --watch \"lib_test/src/**/*.test.js\"",
+    "start": "pnpm run build && node lib/src/index.js"
   },
   "dependencies": {
-    "@commander-js/extra-typings": "^14.0.0",
-    "@inquirer/prompts": "^8.1.0",
+    "@commander-js/extra-typings": "^15.1.0",
+    "@inquirer/prompts": "^9.0.0",
     "cfonts": "^3.3.1",
+    "commander": "^15.1.0",
     "cli-table3": "^0.6.5",
     "nanospinner": "^1.2.2",
-    "picocolors": "^1.1.1",
     "update-check": "^1.5.4"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.5",
-    "@tsconfig/node20": "^20.1.4",
-    "@types/jest": "^30.0.0",
-    "@types/node": "^20.0.0",
-    "@typescript-eslint/eslint-plugin": "^7.0.0",
-    "@typescript-eslint/parser": "^7.0.0",
-    "eslint": "^8.57.1",
-    "eslint-config-prettier": "^9.0.0",
-    "eslint-plugin-jest": "^28.0.0",
-    "eslint-plugin-prettier": "^5.0.0",
-    "jest": "^30.2.0",
-    "prettier": "^3.0.0",
-    "rimraf": "^6.1.2",
-    "ts-jest": "^29.4.6",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "@eslint/js": "^10.0.1",
+    "@tsconfig/node22": "^22.0.8",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
   },
   "engines": {
-    "node": ">=20.0.0"
-  },
-  "devEngines": {
-    "packageManager": {
-      "name": "npm",
-      "version": "^11",
-      "onFail": "warn"
-    },
-    "runtime": {
-      "name": "node",
-      "version": "^24",
-      "onFail": "warn"
-    }
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   }
 }

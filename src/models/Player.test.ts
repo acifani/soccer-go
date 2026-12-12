@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import Player, { IPlayerJson } from './Player'
 
 describe('Player', () => {
@@ -13,10 +15,10 @@ describe('Player', () => {
     it('should construct player with all properties', () => {
       const player = new Player(basePlayer)
 
-      expect(player.name).toBe('Bukayo Saka')
-      expect(player.position).toBe('Right Winger')
-      expect(player.dateOfBirth).toBe('2001-09-05')
-      expect(player.nationality).toBe('England')
+      assert.equal(player.name, 'Bukayo Saka')
+      assert.equal(player.position, 'Right Winger')
+      assert.equal(player.dateOfBirth, '2001-09-05')
+      assert.equal(player.nationality, 'England')
     })
   })
 
@@ -25,18 +27,18 @@ describe('Player', () => {
       const player = new Player(basePlayer)
       const row = player.toRow()
 
-      expect(row).toHaveLength(4)
-      expect(row[0]).toBe('Bukayo Saka')
-      expect(row[1]).toBe('Right Winger')
-      expect(row[2]).toBe('England')
-      expect(row[3]).toBe('09/05/2001')
+      assert.equal(row.length, 4)
+      assert.equal(row[0], 'Bukayo Saka')
+      assert.equal(row[1], 'Right Winger')
+      assert.equal(row[2], 'England')
+      assert.equal(row[3], '09/05/2001')
     })
 
     it('should format date as MM/DD/YYYY', () => {
       const player = new Player(basePlayer)
       const row = player.toRow()
 
-      expect(row[3]).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
+      assert.match(String(row[3]), /^\d{2}\/\d{2}\/\d{4}$/)
     })
 
     it('should handle different date formats', () => {
@@ -44,7 +46,7 @@ describe('Player', () => {
       const player = new Player(playerData)
       const row = player.toRow()
 
-      expect(row[3]).toBe('12/25/1995')
+      assert.equal(row[3], '12/25/1995')
     })
 
     it('should handle leap year dates', () => {
@@ -52,7 +54,7 @@ describe('Player', () => {
       const player = new Player(playerData)
       const row = player.toRow()
 
-      expect(row[3]).toBe('02/29/2000')
+      assert.equal(row[3], '02/29/2000')
     })
   })
 
@@ -61,28 +63,28 @@ describe('Player', () => {
       const playerData = { ...basePlayer, position: 'Goalkeeper', name: 'Aaron Ramsdale' }
       const player = new Player(playerData)
 
-      expect(player.position).toBe('Goalkeeper')
+      assert.equal(player.position, 'Goalkeeper')
     })
 
     it('should handle defender position', () => {
       const playerData = { ...basePlayer, position: 'Centre-Back', name: 'William Saliba' }
       const player = new Player(playerData)
 
-      expect(player.position).toBe('Centre-Back')
+      assert.equal(player.position, 'Centre-Back')
     })
 
     it('should handle midfielder position', () => {
       const playerData = { ...basePlayer, position: 'Defensive Midfield', name: 'Declan Rice' }
       const player = new Player(playerData)
 
-      expect(player.position).toBe('Defensive Midfield')
+      assert.equal(player.position, 'Defensive Midfield')
     })
 
     it('should handle forward position', () => {
       const playerData = { ...basePlayer, position: 'Centre-Forward', name: 'Gabriel Jesus' }
       const player = new Player(playerData)
 
-      expect(player.position).toBe('Centre-Forward')
+      assert.equal(player.position, 'Centre-Forward')
     })
   })
 
@@ -94,7 +96,7 @@ describe('Player', () => {
         const playerData = { ...basePlayer, nationality }
         const player = new Player(playerData)
 
-        expect(player.nationality).toBe(nationality)
+        assert.equal(player.nationality, nationality)
       })
     })
   })

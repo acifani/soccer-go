@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import Team, { ITeamJson, ICoach } from './Team'
 
 describe('Team', () => {
@@ -56,60 +58,60 @@ describe('Team', () => {
     it('should construct team with all properties mapped correctly', () => {
       const team = new Team(baseTeam)
 
-      expect(team.id).toBe(57)
-      expect(team.name).toBe('Arsenal FC')
-      expect(team.code).toBe('ARS')
-      expect(team.shortName).toBe('Arsenal')
-      expect(team.venue).toBe('Emirates Stadium')
-      expect(team.founded).toBe(1886)
-      expect(team.clubColors).toBe('Red / White')
-      expect(team.website).toBe('http://www.arsenal.com')
-      expect(team.coach).toEqual(baseCoach)
-      expect(team.runningCompetitions).toHaveLength(2)
-      expect(team.squad).toHaveLength(1)
+      assert.equal(team.id, 57)
+      assert.equal(team.name, 'Arsenal FC')
+      assert.equal(team.code, 'ARS')
+      assert.equal(team.shortName, 'Arsenal')
+      assert.equal(team.venue, 'Emirates Stadium')
+      assert.equal(team.founded, 1886)
+      assert.equal(team.clubColors, 'Red / White')
+      assert.equal(team.website, 'http://www.arsenal.com')
+      assert.deepEqual(team.coach, baseCoach)
+      assert.equal(team.runningCompetitions.length, 2)
+      assert.equal(team.squad.length, 1)
     })
 
     it('should generate correct API links', () => {
       const team = new Team(baseTeam)
 
-      expect(team.links.self).toBe('https://api.football-data.org/v4/teams/57')
-      expect(team.links.matches).toBe('https://api.football-data.org/v4/teams/57/matches')
-      expect(team.links.players).toBe('https://api.football-data.org/v4/teams/57/players')
+      assert.equal(team.links.self, 'https://api.football-data.org/v4/teams/57')
+      assert.equal(team.links.matches, 'https://api.football-data.org/v4/teams/57/matches')
+      assert.equal(team.links.players, 'https://api.football-data.org/v4/teams/57/players')
     })
 
     it('should handle null venue gracefully', () => {
       const teamData = { ...baseTeam, venue: null }
       const team = new Team(teamData)
 
-      expect(team.venue).toBeNull()
+      assert.equal(team.venue, null)
     })
 
     it('should handle null founded year gracefully', () => {
       const teamData = { ...baseTeam, founded: null }
       const team = new Team(teamData)
 
-      expect(team.founded).toBeNull()
+      assert.equal(team.founded, null)
     })
 
     it('should handle null clubColors gracefully', () => {
       const teamData = { ...baseTeam, clubColors: null }
       const team = new Team(teamData)
 
-      expect(team.clubColors).toBeNull()
+      assert.equal(team.clubColors, null)
     })
 
     it('should handle null website gracefully', () => {
       const teamData = { ...baseTeam, website: null }
       const team = new Team(teamData)
 
-      expect(team.website).toBeNull()
+      assert.equal(team.website, null)
     })
 
     it('should handle null coach gracefully', () => {
       const teamData = { ...baseTeam, coach: null }
       const team = new Team(teamData)
 
-      expect(team.coach).toBeNull()
+      assert.equal(team.coach, null)
     })
 
     it('should handle all null metadata fields', () => {
@@ -123,44 +125,44 @@ describe('Team', () => {
       }
       const team = new Team(teamData)
 
-      expect(team.venue).toBeNull()
-      expect(team.founded).toBeNull()
-      expect(team.clubColors).toBeNull()
-      expect(team.website).toBeNull()
-      expect(team.coach).toBeNull()
+      assert.equal(team.venue, null)
+      assert.equal(team.founded, null)
+      assert.equal(team.clubColors, null)
+      assert.equal(team.website, null)
+      assert.equal(team.coach, null)
     })
 
     it('should handle empty squad array', () => {
       const teamData = { ...baseTeam, squad: [] }
       const team = new Team(teamData)
 
-      expect(team.squad).toEqual([])
-      expect(team.squad).toHaveLength(0)
+      assert.deepEqual(team.squad, [])
+      assert.equal(team.squad.length, 0)
     })
 
     it('should preserve squad data', () => {
       const team = new Team(baseTeam)
 
-      expect(team.squad[0].name).toBe('Kepa Arrizabalaga')
-      expect(team.squad[0].position).toBe('Goalkeeper')
-      expect(team.squad[0].nationality).toBe('Spain')
+      assert.equal(team.squad[0].name, 'Kepa Arrizabalaga')
+      assert.equal(team.squad[0].position, 'Goalkeeper')
+      assert.equal(team.squad[0].nationality, 'Spain')
     })
 
     it('should handle empty runningCompetitions array', () => {
       const teamData = { ...baseTeam, runningCompetitions: [] }
       const team = new Team(teamData)
 
-      expect(team.runningCompetitions).toEqual([])
-      expect(team.runningCompetitions).toHaveLength(0)
+      assert.deepEqual(team.runningCompetitions, [])
+      assert.equal(team.runningCompetitions.length, 0)
     })
 
     it('should preserve runningCompetitions data', () => {
       const team = new Team(baseTeam)
 
-      expect(team.runningCompetitions[0].name).toBe('Premier League')
-      expect(team.runningCompetitions[0].code).toBe('PL')
-      expect(team.runningCompetitions[1].name).toBe('UEFA Champions League')
-      expect(team.runningCompetitions[1].code).toBe('CL')
+      assert.equal(team.runningCompetitions[0].name, 'Premier League')
+      assert.equal(team.runningCompetitions[0].code, 'PL')
+      assert.equal(team.runningCompetitions[1].name, 'UEFA Champions League')
+      assert.equal(team.runningCompetitions[1].code, 'CL')
     })
   })
 })

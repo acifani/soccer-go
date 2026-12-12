@@ -1,5 +1,5 @@
 import cfonts from 'cfonts'
-import pc from 'picocolors'
+import { styleText } from 'node:util'
 import * as api from '../api'
 import { getLeagueByCode } from '../constants/leagues'
 import { Standing } from '../models'
@@ -11,7 +11,7 @@ export const printStandings = async (leagueCode: string): Promise<void> => {
   cfonts.say(league.name)
   for (const standing of standingsData) {
     if (standing.group) {
-      console.log('\n' + pc.bold(standing.group))
+      console.log('\n' + styleText('bold', standing.group))
     }
 
     const table = new StandingsTableBuilder().buildTable(standing.table, Standing)

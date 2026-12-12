@@ -1,11 +1,12 @@
 {
-  "extends": "@tsconfig/node20/tsconfig.json",
+  "extends": "@tsconfig/node22/tsconfig.json",
   "compilerOptions": {
     "declaration": true,
     "outDir": "./lib",
+    "rootDir": ".",
     "resolveJsonModule": true,
     "isolatedModules": true
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "**/*.spec.ts", "lib"]
+  "exclude": ["node_modules", "**/*.test.ts", "lib", "lib_test"]
 }

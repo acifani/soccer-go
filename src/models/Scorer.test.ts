@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import Scorer, { IScorerJson } from './Scorer'
 
 describe('Scorer', () => {
@@ -37,12 +39,12 @@ describe('Scorer', () => {
     it('should construct scorer with all properties mapped correctly', () => {
       const scorer = new Scorer(baseScorer)
 
-      expect(scorer.playerName).toBe('Erling Haaland')
-      expect(scorer.teamName).toBe('Man City')
-      expect(scorer.goals).toBe(20)
-      expect(scorer.assists).toBe(4)
-      expect(scorer.penalties).toBe(2)
-      expect(scorer.playedMatches).toBe(21)
+      assert.equal(scorer.playerName, 'Erling Haaland')
+      assert.equal(scorer.teamName, 'Man City')
+      assert.equal(scorer.goals, 20)
+      assert.equal(scorer.assists, 4)
+      assert.equal(scorer.penalties, 2)
+      assert.equal(scorer.playedMatches, 21)
     })
 
     it('should use team full name when shortName is not available', () => {
@@ -52,29 +54,29 @@ describe('Scorer', () => {
       }
       const scorer = new Scorer(scorerData)
 
-      expect(scorer.teamName).toBe('Manchester City FC')
+      assert.equal(scorer.teamName, 'Manchester City FC')
     })
 
     it('should handle null assists gracefully', () => {
       const scorerData = { ...baseScorer, assists: null }
       const scorer = new Scorer(scorerData)
 
-      expect(scorer.assists).toBeNull()
+      assert.equal(scorer.assists, null)
     })
 
     it('should handle null penalties gracefully', () => {
       const scorerData = { ...baseScorer, penalties: null }
       const scorer = new Scorer(scorerData)
 
-      expect(scorer.penalties).toBeNull()
+      assert.equal(scorer.penalties, null)
     })
 
     it('should handle both assists and penalties as null', () => {
       const scorerData = { ...baseScorer, assists: null, penalties: null }
       const scorer = new Scorer(scorerData)
 
-      expect(scorer.assists).toBeNull()
-      expect(scorer.penalties).toBeNull()
+      assert.equal(scorer.assists, null)
+      assert.equal(scorer.penalties, null)
     })
   })
 
@@ -83,14 +85,14 @@ describe('Scorer', () => {
       const scorer = new Scorer(baseScorer)
       const row = scorer.toRow(0)
 
-      expect(row).toHaveLength(7)
-      expect(row[0]).toBe(1) // rank
-      expect(row[1]).toBe('Erling Haaland') // playerName
-      expect(row[2]).toBe('Man City') // teamName
-      expect(row[3]).toBe(20) // goals
-      expect(row[4]).toBe(4) // assists
-      expect(row[5]).toBe(2) // penalties
-      expect(row[6]).toBe(21) // playedMatches
+      assert.equal(row.length, 7)
+      assert.equal(row[0], 1) // rank
+      assert.equal(row[1], 'Erling Haaland') // playerName
+      assert.equal(row[2], 'Man City') // teamName
+      assert.equal(row[3], 20) // goals
+      assert.equal(row[4], 4) // assists
+      assert.equal(row[5], 2) // penalties
+      assert.equal(row[6], 21) // playedMatches
     })
 
     it('should return 0 for null assists in toRow', () => {
@@ -98,7 +100,7 @@ describe('Scorer', () => {
       const scorer = new Scorer(scorerData)
       const row = scorer.toRow(0)
 
-      expect(row[4]).toBe(0) // assists should be 0
+      assert.equal(row[4], 0) // assists should be 0
     })
 
     it('should return 0 for null penalties in toRow', () => {
@@ -106,7 +108,7 @@ describe('Scorer', () => {
       const scorer = new Scorer(scorerData)
       const row = scorer.toRow(0)
 
-      expect(row[5]).toBe(0) // penalties should be 0
+      assert.equal(row[5], 0) // penalties should be 0
     })
 
     it('should handle both null values correctly in toRow', () => {
@@ -114,8 +116,8 @@ describe('Scorer', () => {
       const scorer = new Scorer(scorerData)
       const row = scorer.toRow(0)
 
-      expect(row[4]).toBe(0) // assists should be 0
-      expect(row[5]).toBe(0) // penalties should be 0
+      assert.equal(row[4], 0) // assists should be 0
+      assert.equal(row[5], 0) // penalties should be 0
     })
   })
 })

@@ -6,7 +6,7 @@
 
 Requirements:
 
-- [Node.js](https://nodejs.org/en/) >= 20
+- [Node.js](https://nodejs.org/en/) 22.22.2 or later, 24.15.0 or later, or 26 or later (`^22.22.2 || ^24.15.0 || >=26.0.0`).
 - [football-data](https://www.football-data.org/) API key, which can be obtained [here](https://www.football-data.org/client/register)
 
 You can install **soccer-go** with `npm` or `yarn`:
@@ -139,31 +139,33 @@ Display the top goal scorers for a given league, including goals, assists, penal
 
 ## Development
 
+Use the current [Node.js LTS](https://nodejs.org/en/about/previous-releases) release for development.
+
 If you want to customize or contribute to this package, then running it locally from source is really easy.
 
 ```
 $ git clone git@github.com:acifani/soccer-go.git
 $ cd soccer-go
-$ npm i
+$ pnpm install
 ```
 
 Now you can either run it in development mode
 
 ```
-$ npm start
+$ pnpm start
 ```
 
 Or build everything
 
 ```
-$ npm run build
+$ pnpm run build
 ```
 
 Run tests and check code quality
 
 ```
-$ npm test            # Run all tests with linting
-$ npm run coverage    # Generate coverage report
-$ npm run lint        # Check code style
-$ npm run format      # Auto-format with Prettier
+$ pnpm test            # Run all tests with linting
+$ pnpm run coverage    # Generate coverage report
+$ pnpm run lint        # Check code style
+$ pnpm run format      # Auto-format with Prettier
 ```
