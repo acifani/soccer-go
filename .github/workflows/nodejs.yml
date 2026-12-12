@@ -9,26 +9,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-          cache: "pnpm"
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-        env:
-          TZ: America/Los_Angeles
-
-  build:
-    runs-on: ubuntu-latest
-
     strategy:
       matrix:
-        node-version: [22, 24, 26]
+        node-version: [22.22.2, 24.15.0, lts/*]
 
-    name: build on node ${{ matrix.node-version }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -38,25 +22,13 @@ jobs:
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
-
-  runtime-floor:
-    runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version: [22.22.2, 24.15.0]
-
-    name: test on node ${{ matrix.node-version }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: "pnpm"
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run build
-      - run: node lib/src/index.js --version
       - run: pnpm test
         env:
           TZ: America/Los_Angeles
+
+  ci:
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.test.result }}" = success
