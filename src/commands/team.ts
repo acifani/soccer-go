@@ -75,9 +75,8 @@ function printTeamDetails(team: Team): void {
 
   if (team.coach) {
     const contractEnd = team.coach.contract.until
-    secondLine.push(
-      `${styleText('cyan', '👤')} ${team.coach.name} ${styleText('dim', `(until ${contractEnd})`)}`,
-    )
+    const suffix = contractEnd ? ` ${styleText('dim', `(until ${contractEnd})`)}` : ''
+    secondLine.push(`${styleText('cyan', '👤')} ${team.coach.name}${suffix}`)
   }
 
   if (secondLine.length > 0) {
