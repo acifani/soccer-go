@@ -77,6 +77,6 @@ export interface ICoach {
 }
 
 export interface IContract {
-  start: string
-  until: string
+  start: string | null
+  until: string | null
 }
