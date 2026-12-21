@@ -1,11 +1,7 @@
 import { styleText } from 'node:util'
 import updateCheck from 'update-check'
 
-let didCheckForUpdate = false
-
 export async function checkForUpdates(manifest: Record<string, unknown>) {
-  if (didCheckForUpdate) return
-
   try {
     const result = await updateCheck(manifest)
     if (result) {
@@ -17,7 +13,5 @@ export async function checkForUpdates(manifest: Record<string, unknown>) {
     }
   } catch {
     // Don't do anything
-  } finally {
-    didCheckForUpdate = true
   }
 }

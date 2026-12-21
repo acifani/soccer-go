@@ -126,6 +126,7 @@ Display the top goal scorers for a given league, including goals, assists, penal
 
 - `--fixtures`, `-f`: Print all the **games** played by the team in the current season
 - `--players`, `-p`: Show the current **squad**
+- `--details`, `-d`: Show additional fixture details (such as the referee) when used with `--fixtures`
 
 > Examples:
 >
@@ -139,33 +140,34 @@ Display the top goal scorers for a given league, including goals, assists, penal
 
 ## Development
 
-Use the current [Node.js LTS](https://nodejs.org/en/about/previous-releases) release for development.
+Use [Bun 1.5.0](https://bun.com/) for development. Run the CLI from source with Bun, or build the npm package for Node.js LTS.
 
-If you want to customize or contribute to this package, then running it locally from source is really easy.
-
-```
-$ git clone git@github.com:acifani/soccer-go.git
-$ cd soccer-go
-$ pnpm install
-```
-
-Now you can either run it in development mode
-
-```
-$ pnpm start
+```sh
+bun install --frozen-lockfile
+bun run start --help
+bun run build      # Compile the Node.js package
+bun run format
+bun run test       # Format, lint, type-check and run tests in an isolated home
+bun run test:node  # Verify the npm runtime
+bun run coverage
+bun run watch:test
 ```
 
-Or build everything
+Both test runners use the same CommonJS output so the tests can mock module exports.
 
-```
-$ pnpm run build
+### Standalone executable
+
+```sh
+bun run build:bin
+bun run smoke:bin dist/soccer-go-linux-x64  # Use the path printed by the build
 ```
 
-Run tests and check code quality
+Copy the executable to a matching system. It needs no Node.js, Bun or npm install.
+Set `SOCCER_GO_API_KEY` in your shell. The binary ignores local `.env` and Bun configuration files.
 
-```
-$ pnpm test            # Run all tests with linting
-$ pnpm run coverage    # Generate coverage report
-$ pnpm run lint        # Check code style
-$ pnpm run format      # Auto-format with Prettier
-```
+Native builds use Bun's experimental AOT compiler and trimming. Use `--mode standard`
+for the larger fallback. Cross-builds use trimming alone, for example
+`bun run build:bin --target bun-darwin-arm64`. Target Linux, macOS or Windows on
+x64 or arm64. For Alpine, use a `-musl` Linux target.
+
+Run `bun run build && bun run measure:bin` to compare build sizes and startup times.

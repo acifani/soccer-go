@@ -1,0 +1,15 @@
+env = false
+
+[test]
+preload = ["./scripts/test-guard.ts"]
+
+[fmt]
+printWidth = 100
+semi = false
+tabWidth = 2
+singleQuote = true
+trailingComma = "all"
+
+[lint.rules]
+"@typescript-eslint/no-require-imports" = "error"
+"@typescript-eslint/no-use-before-define" = ["error", { functions = false, classes = false }]

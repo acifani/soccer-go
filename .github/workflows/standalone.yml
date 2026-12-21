@@ -1,0 +1,86 @@
+name: Standalone binaries
+on:
+  workflow_call: {}
+  workflow_dispatch: {}
+permissions: { contents: read }
+jobs:
+  build:
+    name: bun-${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux-x64, runner: ubuntu-24.04 }
+          - { platform: linux-arm64, runner: ubuntu-24.04-arm }
+          - { platform: darwin-x64, runner: macos-15-intel }
+          - { platform: darwin-arm64, runner: macos-15 }
+          - { platform: windows-x64, runner: windows-2025 }
+          - { platform: windows-arm64, runner: windows-11-arm }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - shell: bash
+        run: |
+          bin="dist/soccer-go-${{ matrix.platform }}"
+          case "${{ matrix.platform }}" in windows-*) bin="$bin.exe" ;; esac
+          bun install --frozen-lockfile
+          bun run build:bin --target "bun-${{ matrix.platform }}"
+          bun run smoke:bin "$bin"
+      - name: Check fallback and cross-compilation
+        if: matrix.platform == 'linux-x64'
+        run: |
+          bun run build:bin --mode standard --outdir fallback
+          bun run smoke:bin fallback/soccer-go-linux-x64
+          bun run build:bin --target bun-linux-arm64-musl
+          test -s dist/soccer-go-linux-arm64-musl
+      - name: Package and verify archive (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          base="soccer-go-${{ matrix.platform }}"
+          tar -cJf "dist/$base.tar.xz" -C dist "$base"
+          verify="$(mktemp -d)"
+          tar -xJf "dist/$base.tar.xz" -C "$verify"
+          "$verify/$base" --version
+      - name: Package and verify archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $base = "soccer-go-${{ matrix.platform }}"
+          Compress-Archive "dist/$base.exe" "dist/$base.zip"
+          $verify = Join-Path $env:RUNNER_TEMP "verify-$base"
+          Expand-Archive -Path "dist/$base.zip" -DestinationPath $verify
+          & (Join-Path $verify "$base.exe") --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: soccer-go-bun-${{ matrix.platform }}
+          path: dist/soccer-go-${{ matrix.platform }}.${{ runner.os == 'Windows' && 'zip' || 'tar.xz' }}
+          if-no-files-found: error
+          retention-days: 7
+  musl:
+    name: bun-linux-x64-musl
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e BUN_INSTALL_CACHE_DIR=/tmp/.bun \
+            -v "$PWD:/src" -w /src oven/bun:1.5.0-alpine sh -ec '
+              bun install --frozen-lockfile
+              bun run build:bin
+              bun run smoke:bin dist/soccer-go-linux-x64-musl
+            '
+      - run: |
+          base=soccer-go-linux-x64-musl
+          tar -cJf "dist/$base.tar.xz" -C dist "$base"
+          verify="$(mktemp -d)"
+          tar -xJf "dist/$base.tar.xz" -C "$verify"
+          docker run --rm --user "$(id -u):$(id -g)" -v "$verify:/verify:ro" \
+            --entrypoint "/verify/$base" oven/bun:1.5.0-alpine --version
+      - uses: actions/upload-artifact@v7
+        with:
+          name: soccer-go-bun-linux-x64-musl
+          path: dist/soccer-go-linux-x64-musl.tar.xz
+          if-no-files-found: error
+          retention-days: 7

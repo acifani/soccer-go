@@ -3,14 +3,17 @@
 import { Command } from '@commander-js/extra-typings'
 import { styleText } from 'node:util'
 import pkg from '../package.json'
-import * as commands from './commands'
-import { getLeagueByName } from './constants/leagues'
-import { questions } from './constants/questions'
 import { handleCommandError } from './utils/errors'
-import { checkForUpdates } from './utils/update-check'
+
+const loadCommands = () => import('./commands/index.js')
 
 const askQuestions = async (): Promise<void> => {
   try {
+    const [{ questions }, { getLeagueByName }, commands] = await Promise.all([
+      import('./constants/questions.js'),
+      import('./constants/leagues.js'),
+      loadCommands(),
+    ])
     const answers = await questions()
     const league = getLeagueByName(answers.league)
     switch (answers.main) {
@@ -78,7 +81,7 @@ Example:
   ${styleText('green', 'sgo s SA')}    Print Serie A table
 `,
     )
-    .action((league) => commands.printStandings(league).catch(handleCommandError))
+    .action(async (league) => (await loadCommands()).printStandings(league))
 
   program
     .command('matchday')
@@ -94,9 +97,7 @@ Example:
   ${styleText('green', 'sgo m PL --details')} Print with additional details (referee)
 `,
     )
-    .action((league, opts) =>
-      commands.printMatchday(league, opts.details).catch(handleCommandError),
-    )
+    .action(async (league, opts) => (await loadCommands()).printMatchday(league, opts.details))
 
   program
     .command('scorers')
@@ -110,7 +111,7 @@ Example:
   ${styleText('green', 'sgo sc PL')}    Print Premier League top scorers
 `,
     )
-    .action((league) => commands.printScorers(league).catch(handleCommandError))
+    .action(async (league) => (await loadCommands()).printScorers(league))
 
   program
     .command('team')
@@ -129,15 +130,16 @@ Example:
   ${styleText('green', 'sgo t PD "real madrid" -p')}    Print Real Madrid players
 `,
     )
-    .action((league, team, opts) =>
-      commands.printTeam(team, opts, league).catch(handleCommandError),
-    )
+    .action(async (league, team, opts) => (await loadCommands()).printTeam(team, opts, league))
 
-  program.parse(process.argv)
-})()
+  await program.parseAsync(process.argv)
+})().catch(handleCommandError)
 
 process.on('uncaughtException', handleCommandError)
 
-process.on('beforeExit', async () => {
+process.once('beforeExit', async () => {
+  // update-check can leave a timed-out socket open after the command has finished.
+  setTimeout(() => process.exit(), 2500).unref()
+  const { checkForUpdates } = await import('./utils/update-check.js')
   await checkForUpdates(pkg)
 })

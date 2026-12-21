@@ -26,20 +26,28 @@
     "soccer-go": "lib/src/index.js",
     "sgo": "lib/src/index.js"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "bun@1.5.0",
   "scripts": {
+    "start": "bun src/index.ts",
+    "watch": "tsc --watch",
     "clean": "rm -rf lib lib_test coverage",
     "clean:lib": "rm -rf lib",
-    "format": "prettier --write \"src/**/*.ts\"",
-    "lint": "eslint src",
-    "prepack": "pnpm run clean:lib && pnpm run build",
-    "build": "tsc --pretty",
-    "build:test": "rm -rf lib_test && tsc -p tsconfig.test.json --pretty",
-    "test": "pnpm run lint && pnpm run build:test && node --test \"lib_test/src/**/*.test.js\"",
-    "coverage": "pnpm run build:test && node --test --experimental-test-coverage \"lib_test/src/**/*.test.js\"",
-    "watch": "tsc --pretty --watch",
-    "watch:test": "node --test --watch \"lib_test/src/**/*.test.js\"",
-    "start": "pnpm run build && node lib/src/index.js"
+    "build": "tsc",
+    "prepack": "npm run clean:lib && npm run build",
+    "format": "bun fmt src scripts",
+    "format:check": "bun fmt --check src scripts",
+    "lint": "bun lint --no-script --max-warnings 0 src scripts",
+    "check": "bun check --no-script -p tsconfig.test.json && bun check --no-script -p tsconfig.scripts.json",
+    "build:test": "rm -rf lib_test && tsc -p tsconfig.test.json",
+    "test": "bun run --sequential format:check lint check build:test && bun scripts/test-bun.ts",
+    "test:node": "bun run build:test && node --test \"lib_test/src/**/*.test.js\"",
+    "coverage": "bun run build:test && bun scripts/test-bun.ts --coverage",
+    "watch:test": "bun run build:test && bun run --parallel watch:compile watch:bun",
+    "watch:compile": "tsc -p tsconfig.test.json --watch",
+    "watch:bun": "bun scripts/test-bun.ts --watch",
+    "build:bin": "bun scripts/build-standalone.ts",
+    "smoke:bin": "bun scripts/smoke-standalone.ts",
+    "measure:bin": "bun scripts/measure-standalone.ts"
   },
   "dependencies": {
     "@commander-js/extra-typings": "^15.1.0",
@@ -51,16 +59,10 @@
     "update-check": "^1.5.4"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@tsconfig/node22": "^22.0.8",
+    "@types/bun": "^1.5.0",
     "@types/node": "^22.20.8",
-    "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-prettier": "^5.5.7",
-    "globals": "^17.15.0",
-    "prettier": "^3.10.2",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript": "^6.0.3"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"

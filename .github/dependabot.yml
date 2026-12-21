@@ -1,6 +1,6 @@
 version: 2
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directory: "/"
     schedule:
       interval: monthly
@@ -9,6 +9,8 @@ updates:
       # Node.js typings must be constrained to the oldest supported version
       # to ensure compatibility, so newer versions must be ignored.
       - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: "github-actions"
     directory: "/"
