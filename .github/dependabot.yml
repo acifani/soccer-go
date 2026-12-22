@@ -5,13 +5,6 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 10
-    ignore:
-      # Node.js typings must be constrained to the oldest supported version
-      # to ensure compatibility, so newer versions must be ignored.
-      - dependency-name: "@types/node"
-        update-types:
-          - "version-update:semver-major"
-
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

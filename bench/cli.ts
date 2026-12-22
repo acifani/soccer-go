@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { version } from '../package.json'
-import { buildStandalone } from './build-standalone'
-import { seedAppCache, offlineEnv } from './standalone/fixtures'
+import { buildPackage, buildStandalone } from '../build'
+import { seedAppCache, offlineEnv } from '../test/fixtures'
 
 const { values } = parseArgs({
   options: {
@@ -15,7 +15,7 @@ const { values } = parseArgs({
   },
 })
 if (values.help) {
-  console.log('bun run measure:bin [--runs 15] [--warmups 2]')
+  console.log('bun bench/cli.ts [--runs 15] [--warmups 2]')
   process.exit(0)
 }
 
@@ -26,12 +26,7 @@ const home = mkdtempSync(join(tmpdir(), 'sgo-measure-'))
 const env = offlineEnv(home)
 
 try {
-  const node = Bun.which('node')
-  assert(
-    node && (await Bun.file('lib/src/index.js').exists()),
-    'Install Node and run bun run build first',
-  )
-  const commands = new Map([['node', [node, resolve('lib/src/index.js')]]])
+  const commands = new Map([['bundle', [process.execPath, await buildPackage(home)]]])
   for (const mode of ['standard', 'trim', 'aot', 'aot-trim'] as const) {
     const { outfile, bytes } = await buildStandalone({ mode, outdir: join(home, mode) })
     commands.set(mode, [outfile])

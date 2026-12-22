@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { afterEach, describe, it, mock } from 'node:test'
+import { afterEach, describe, it, mock, spyOn } from 'bun:test'
 import {
   isErrorNodeSystemError,
   ErrorCode,
@@ -198,15 +198,15 @@ describe('formatErrorForPrinting', () => {
 
 describe('handleCommandError', () => {
   const setup = () => {
-    const consoleError = mock.method(console, 'error', () => {})
-    const exit = mock.method(process, 'exit', () => {
+    const consoleError = spyOn(console, 'error').mockImplementation(() => {})
+    const exit = spyOn(process, 'exit').mockImplementation(() => {
       throw new Error('process.exit called')
     })
     return { consoleError, exit }
   }
 
   afterEach(() => {
-    mock.restoreAll()
+    mock.restore()
   })
 
   it('should handle ApplicationError with API_KEY_MISSING', () => {
@@ -214,8 +214,8 @@ describe('handleCommandError', () => {
     const error = new ApplicationError(ErrorCode.API_KEY_MISSING)
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
-    assert.match(String(consoleError.mock.calls[0].arguments[0]), /SOCCER_GO_API_KEY/)
-    assert.deepEqual(exit.mock.calls[0].arguments, [ErrorCode.API_KEY_MISSING])
+    assert.match(String(consoleError.mock.calls[0][0]), /SOCCER_GO_API_KEY/)
+    assert.deepEqual(exit.mock.calls[0], [ErrorCode.API_KEY_MISSING])
   })
 
   it('should handle ApplicationError with TEAM_NOT_FOUND', () => {
@@ -223,8 +223,8 @@ describe('handleCommandError', () => {
     const error = new ApplicationError(ErrorCode.TEAM_NOT_FOUND, 'Arsenal')
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
-    assert.match(String(consoleError.mock.calls[0].arguments[0]), /Arsenal/)
-    assert.deepEqual(exit.mock.calls[0].arguments, [ErrorCode.TEAM_NOT_FOUND])
+    assert.match(String(consoleError.mock.calls[0][0]), /Arsenal/)
+    assert.deepEqual(exit.mock.calls[0], [ErrorCode.TEAM_NOT_FOUND])
   })
 
   it('should handle ApplicationError with API_RESPONSE_429', () => {
@@ -232,8 +232,8 @@ describe('handleCommandError', () => {
     const error = new ApplicationError(ErrorCode.API_RESPONSE_429)
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
-    assert.match(String(consoleError.mock.calls[0].arguments[0]), /too many requests/)
-    assert.deepEqual(exit.mock.calls[0].arguments, [ErrorCode.API_RESPONSE_429])
+    assert.match(String(consoleError.mock.calls[0][0]), /too many requests/)
+    assert.deepEqual(exit.mock.calls[0], [ErrorCode.API_RESPONSE_429])
   })
 
   it('should handle ApplicationError with NETWORK_UNREACHABLE', () => {
@@ -241,8 +241,8 @@ describe('handleCommandError', () => {
     const error = new ApplicationError(ErrorCode.NETWORK_UNREACHABLE)
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
-    assert.match(String(consoleError.mock.calls[0].arguments[0]), /Could not contact/)
-    assert.deepEqual(exit.mock.calls[0].arguments, [ErrorCode.NETWORK_UNREACHABLE])
+    assert.match(String(consoleError.mock.calls[0][0]), /Could not contact/)
+    assert.deepEqual(exit.mock.calls[0], [ErrorCode.NETWORK_UNREACHABLE])
   })
 
   it('should handle generic Error with GENERIC code', () => {
@@ -250,16 +250,16 @@ describe('handleCommandError', () => {
     const error = new Error('Something broke')
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
-    assert.match(String(consoleError.mock.calls[0].arguments[0]), /Something broke/)
-    assert.deepEqual(exit.mock.calls[0].arguments, [ErrorCode.GENERIC])
+    assert.match(String(consoleError.mock.calls[0][0]), /Something broke/)
+    assert.deepEqual(exit.mock.calls[0], [ErrorCode.GENERIC])
   })
 
   it('should handle string error with GENERIC code', () => {
     const { consoleError, exit } = setup()
 
     assert.throws(() => handleCommandError('String error message'), /process.exit called/)
-    assert.match(String(consoleError.mock.calls[0].arguments[0]), /String error message/)
-    assert.deepEqual(exit.mock.calls[0].arguments, [ErrorCode.GENERIC])
+    assert.match(String(consoleError.mock.calls[0][0]), /String error message/)
+    assert.deepEqual(exit.mock.calls[0], [ErrorCode.GENERIC])
   })
 
   it('should format error message before logging for ApplicationError', () => {
@@ -267,7 +267,7 @@ describe('handleCommandError', () => {
     const error = new ApplicationError(ErrorCode.LEAGUE_NOT_FOUND_BY_CODE, 'XYZ')
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
-    assert.deepEqual(consoleError.mock.calls[0].arguments, [
+    assert.deepEqual(consoleError.mock.calls[0], [
       formatErrorForPrinting(ErrorCode.LEAGUE_NOT_FOUND_BY_CODE, 'XYZ'),
     ])
   })
@@ -277,7 +277,7 @@ describe('handleCommandError', () => {
     const error = new ApplicationError(ErrorCode.API_KEY_MISSING)
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
-    assert.equal(consoleError.mock.callCount(), 1)
+    assert.equal(consoleError.mock.calls.length, 1)
   })
 
   it('should call process.exit exactly once', () => {
@@ -285,6 +285,6 @@ describe('handleCommandError', () => {
     const error = new ApplicationError(ErrorCode.API_KEY_MISSING)
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
-    assert.equal(exit.mock.callCount(), 1)
+    assert.equal(exit.mock.calls.length, 1)
   })
 })

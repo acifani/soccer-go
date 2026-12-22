@@ -1,8 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "declaration": false,
-    "outDir": "./lib_test"
-  },
-  "exclude": ["node_modules", "lib", "lib_test"]
-}

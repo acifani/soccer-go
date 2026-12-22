@@ -19,50 +19,29 @@
     "typescript"
   ],
   "files": [
-    "lib/src",
-    "lib/package.json"
+    "dist/soccer-go.cjs"
   ],
   "bin": {
-    "soccer-go": "lib/src/index.js",
-    "sgo": "lib/src/index.js"
+    "soccer-go": "dist/soccer-go.cjs",
+    "sgo": "dist/soccer-go.cjs"
   },
   "packageManager": "bun@1.5.0",
   "scripts": {
     "start": "bun src/index.ts",
-    "watch": "tsc --watch",
-    "clean": "rm -rf lib lib_test coverage",
-    "clean:lib": "rm -rf lib",
-    "build": "tsc",
-    "prepack": "npm run clean:lib && npm run build",
-    "format": "bun fmt src scripts",
-    "format:check": "bun fmt --check src scripts",
-    "lint": "bun lint --no-script --max-warnings 0 src scripts",
-    "check": "bun check --no-script -p tsconfig.test.json && bun check --no-script -p tsconfig.scripts.json",
-    "build:test": "rm -rf lib_test && tsc -p tsconfig.test.json",
-    "test": "bun run --sequential format:check lint check build:test && bun scripts/test-bun.ts",
-    "test:node": "bun run build:test && node --test \"lib_test/src/**/*.test.js\"",
-    "coverage": "bun run build:test && bun scripts/test-bun.ts --coverage",
-    "watch:test": "bun run build:test && bun run --parallel watch:compile watch:bun",
-    "watch:compile": "tsc -p tsconfig.test.json --watch",
-    "watch:bun": "bun scripts/test-bun.ts --watch",
-    "build:bin": "bun scripts/build-standalone.ts",
-    "smoke:bin": "bun scripts/smoke-standalone.ts",
-    "measure:bin": "bun scripts/measure-standalone.ts"
+    "build": "bun build.ts",
+    "prepack": "bun build.ts --npm",
+    "format": "bun fmt src test bench build.ts",
+    "check": "bun fmt --check src test bench build.ts && bun lint --max-warnings 0 src test bench build.ts && bun check --no-script"
   },
-  "dependencies": {
+  "devDependencies": {
     "@commander-js/extra-typings": "^15.1.0",
     "@inquirer/prompts": "^9.0.0",
+    "@types/bun": "^1.5.0",
     "cfonts": "^3.3.1",
     "cli-table3": "^0.6.5",
     "commander": "^15.1.0",
     "nanospinner": "^1.2.2",
     "update-check": "^1.5.4"
-  },
-  "devDependencies": {
-    "@tsconfig/node22": "^22.0.8",
-    "@types/bun": "^1.5.0",
-    "@types/node": "^22.20.8",
-    "typescript": "^6.0.3"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"

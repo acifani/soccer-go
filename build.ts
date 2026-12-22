@@ -35,6 +35,31 @@ const unused: Bun.Build.TrimFeature[] = [
   'native-code',
 ]
 
+const bundle = {
+  entrypoints: ['./src/index.ts'],
+  minify: true,
+  plugins: [
+    {
+      name: 'cfonts',
+      setup(build) {
+        // cfonts normally resolves the font filename at runtime.
+        build.onLoad({ filter: /cfonts[\\/]lib[\\/]GetFont\.js$/ }, () => ({
+          loader: 'js',
+          contents: `const fonts = { block: require('../fonts/block.json'), tiny: require('../fonts/tiny.json') }
+                     exports.GetFont = font => fonts[font]`,
+        }))
+      },
+    },
+  ],
+} satisfies Bun.BuildConfig
+
+export async function buildPackage(outdir = 'dist') {
+  const { outputs } = await Bun.build({ ...bundle, target: 'node', format: 'cjs' })
+  const file = path.resolve(outdir, 'soccer-go.cjs')
+  await Bun.write(file, outputs[0])
+  return file
+}
+
 type Options = { target?: string; mode?: string; locales?: string; outdir?: string }
 
 export async function buildStandalone({
@@ -53,9 +78,8 @@ export async function buildStandalone({
   const ext = target.includes('windows') ? '.exe' : ''
   const outfile = path.resolve(outdir, `soccer-go-${target.slice(4)}${ext}`)
   const result = await Bun.build({
-    entrypoints: [path.resolve(import.meta.dir, '../src/index.ts')],
+    ...bundle,
     target: 'bun',
-    minify: true,
     compile: {
       target: target as Bun.Build.CompileTarget,
       outfile,
@@ -69,19 +93,6 @@ export async function buildStandalone({
         remove: aot ? unused : [],
       },
     },
-    plugins: [
-      {
-        name: 'cfonts',
-        setup(build) {
-          // cfonts normally resolves the font filename at runtime.
-          build.onLoad({ filter: /cfonts[\\/]lib[\\/]GetFont\.js$/ }, () => ({
-            loader: 'js',
-            contents: `const fonts = { block: require('../fonts/block.json'), tiny: require('../fonts/tiny.json') }
-                     exports.GetFont = font => fonts[font]`,
-          }))
-        },
-      },
-    ],
   })
   for (const log of result.logs) {
     if (log.level === 'warning' || log.level === 'error') throw log
@@ -93,6 +104,7 @@ if (import.meta.main) {
   const { values } = parseArgs({
     options: {
       help: { type: 'boolean', short: 'h' },
+      npm: { type: 'boolean' },
       target: { type: 'string' },
       mode: { type: 'string' },
       locales: { type: 'string' },
@@ -100,9 +112,11 @@ if (import.meta.main) {
     },
   })
   if (values.help) {
-    console.log(`bun run build:bin [--target T] [--mode M] [--locales en,de] [--outdir dist]
+    console.log(`bun run build [--npm] [--target T] [--mode M] [--locales en,de] [--outdir dist]
 Targets: ${targets.join(', ')} (default: ${host})
 Modes: ${modes.join(', ')} (default: aot-trim on host, trim elsewhere)`)
+  } else if (values.npm) {
+    console.log(await buildPackage(values.outdir))
   } else {
     const { outfile, bytes } = await buildStandalone(values)
     console.log(`${outfile} (${(bytes / 1024 ** 2).toFixed(1)} MiB)`)

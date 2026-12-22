@@ -1,7 +1,7 @@
 env = false
 
 [test]
-preload = ["./scripts/test-guard.ts"]
+pathIgnorePatterns = ["lib_test/**"]
 
 [fmt]
 printWidth = 100

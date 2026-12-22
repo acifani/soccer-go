@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { version } from '../../package.json'
+import { version } from '../package.json'
 
 const API = 'https://api.football-data.org/v4'
 const score = { fullTime: {}, halfTime: {} }

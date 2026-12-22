@@ -1,27 +1,18 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
-import { afterEach, before, beforeEach, describe, it, mock } from 'node:test'
+import { afterAll, afterEach, beforeEach, describe, it, mock, spyOn } from 'bun:test'
 import * as nanospinner from 'nanospinner'
+import * as api from './api'
+import * as cache from './cache'
 import cfg from './config'
 import { ApplicationError, ErrorCode } from './utils/errors'
 import { Team } from './models'
 
-type Api = typeof import('./api')
-type Cache = typeof import('./cache')
-
+const originalToken = cfg.authToken
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'soccer-go-api-'))
-process.env.HOME = home
-process.env.TMPDIR = home
 
-// Dynamic import() of a CommonJS module returns a read-only namespace, so load
-// the mutable module objects through require() when the test replaces methods.
-const requireModule = createRequire(__filename)
-
-let api: Api
-let cache: Cache
 let spinner: {
   created: string[]
   start: number
@@ -30,58 +21,32 @@ let spinner: {
   clear: number
 }
 
-before(async () => {
-  cache = requireModule('./cache/index.js') as Cache
-  api = requireModule('./api.js') as Api
-  // Registered after the cache module's own exit handler so the cache file
-  // is persisted before the temporary home is removed.
-  process.on('exit', () => {
-    fs.rmSync(home, { recursive: true, force: true })
-  })
-})
-
 beforeEach(() => {
   spinner = { created: [], start: 0, success: 0, error: 0, clear: 0 }
-  const instance = {
-    start() {
-      spinner.start++
+  const instance = nanospinner.createSpinner()
+  for (const method of ['start', 'success', 'error', 'clear'] as const) {
+    spyOn(instance, method).mockImplementation(() => {
+      spinner[method]++
       return instance
-    },
-    success() {
-      spinner.success++
-      return instance
-    },
-    error() {
-      spinner.error++
-      return instance
-    },
-    clear() {
-      spinner.clear++
-      return instance
-    },
+    })
   }
-  mock.method(nanospinner, 'createSpinner', (message: string) => {
-    spinner.created.push(message)
+  spyOn(nanospinner, 'createSpinner').mockImplementation((message?: string) => {
+    spinner.created.push(message ?? '')
     return instance
   })
+  spyOn(os, 'homedir').mockReturnValue(home)
+  spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected network request'))
 
-  Object.assign(cfg, {
-    apiBaseUrl: 'https://api.football-data.org/v4',
-    authToken: 'test-token',
-    cache: {
-      expiry: {
-        fixtures: 300000,
-        scorers: 3600000,
-        standings: 3600000,
-        team: 604800000,
-        competition: 2592000000,
-      },
-    },
-  })
+  cfg.authToken = 'test-token'
 })
 
 afterEach(() => {
-  mock.restoreAll()
+  cfg.authToken = originalToken
+  mock.restore()
+})
+
+afterAll(() => {
+  fs.rmSync(home, { recursive: true, force: true })
 })
 
 describe('API functions', () => {
@@ -91,23 +56,25 @@ describe('API functions', () => {
         { id: 1, status: 'FINISHED' },
         { id: 2, status: 'SCHEDULED' },
       ]
-      const cached = mock.method(cache, 'cachedApiCall', async () => ({ matches: mockMatches }))
+      const cached = spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({
+        matches: mockMatches,
+      }))
 
       const result = await api.getMatchday('PL')
 
       assert.deepEqual(result, mockMatches)
       assert.match(
-        String(cached.mock.calls[0].arguments[0]),
+        String(cached.mock.calls[0][0]),
         /competitions\/PL\/matches\?dateFrom=.+&dateTo=.+/,
       )
-      assert.equal(cached.mock.calls[0].arguments[1], 'test-token')
-      assert.equal(cached.mock.calls[0].arguments[2], 300000)
+      assert.equal(cached.mock.calls[0][1], 'test-token')
+      assert.equal(cached.mock.calls[0][2], 300000)
       assert.equal(spinner.success, 1)
       assert.equal(spinner.clear, 1)
     })
 
     it('should show spinner during API call', async () => {
-      mock.method(cache, 'cachedApiCall', async () => ({ matches: [] }))
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({ matches: [] }))
 
       await api.getMatchday('PD')
 
@@ -119,12 +86,12 @@ describe('API functions', () => {
   describe('getTeam', () => {
     it('should fetch team by ID', async () => {
       const mockTeam = { id: 57, name: 'Arsenal', shortName: 'Arsenal' }
-      const cached = mock.method(cache, 'cachedApiCall', async () => mockTeam)
+      const cached = spyOn(cache, 'cachedApiCall').mockImplementation(async () => mockTeam)
 
       const result = await api.getTeam(57)
 
       assert.deepEqual(result, mockTeam)
-      assert.deepEqual(cached.mock.calls[0].arguments, [
+      assert.deepEqual(cached.mock.calls[0], [
         'https://api.football-data.org/v4/teams/57',
         'test-token',
         604800000,
@@ -132,7 +99,7 @@ describe('API functions', () => {
     })
 
     it('should show spinner with correct message', async () => {
-      mock.method(cache, 'cachedApiCall', async () => ({ id: 1, name: 'Test' }))
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({ id: 1, name: 'Test' }))
 
       await api.getTeam(1)
 
@@ -158,14 +125,16 @@ describe('API functions', () => {
       })
 
       const mockMatches = [{ id: 1, status: 'SCHEDULED' }]
-      const cached = mock.method(cache, 'cachedApiCall', async () => ({ matches: mockMatches }))
+      const cached = spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({
+        matches: mockMatches,
+      }))
 
       const result = await api.getTeamFixtures(mockTeam)
 
       assert.deepEqual(result, mockMatches)
-      assert.match(String(cached.mock.calls[0].arguments[0]), /\/teams\/57\/matches/)
-      assert.equal(cached.mock.calls[0].arguments[1], 'test-token')
-      assert.equal(cached.mock.calls[0].arguments[2], 300000)
+      assert.match(String(cached.mock.calls[0][0]), /\/teams\/57\/matches/)
+      assert.equal(cached.mock.calls[0][1], 'test-token')
+      assert.equal(cached.mock.calls[0][2], 300000)
     })
 
     it('should show correct spinner message', async () => {
@@ -183,7 +152,7 @@ describe('API functions', () => {
         runningCompetitions: [],
         squad: [],
       })
-      mock.method(cache, 'cachedApiCall', async () => ({ matches: [] }))
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({ matches: [] }))
 
       await api.getTeamFixtures(mockTeam)
 
@@ -197,12 +166,14 @@ describe('API functions', () => {
         { id: 1, name: 'Team A' },
         { id: 2, name: 'Team B' },
       ]
-      const cached = mock.method(cache, 'cachedApiCall', async () => ({ teams: mockTeams }))
+      const cached = spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({
+        teams: mockTeams,
+      }))
 
       const result = await api.getCompetitionTeams('PL')
 
       assert.deepEqual(result, mockTeams)
-      assert.deepEqual(cached.mock.calls[0].arguments, [
+      assert.deepEqual(cached.mock.calls[0], [
         'https://api.football-data.org/v4/competitions/PL/teams',
         'test-token',
         2592000000,
@@ -213,11 +184,11 @@ describe('API functions', () => {
   describe('getStandings', () => {
     it('should fetch and filter TOTAL standings', async () => {
       const mockStandings = [
-        { type: 'TOTAL', stage: 'REGULAR', group: null, table: [] },
-        { type: 'HOME', stage: 'REGULAR', group: null, table: [] },
-        { type: 'AWAY', stage: 'REGULAR', group: null, table: [] },
+        { type: 'TOTAL', stage: 'REGULAR', group: '', table: [] },
+        { type: 'HOME', stage: 'REGULAR', group: '', table: [] },
+        { type: 'AWAY', stage: 'REGULAR', group: '', table: [] },
       ]
-      const cached = mock.method(cache, 'cachedApiCall', async () => ({
+      const cached = spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({
         standings: mockStandings,
       }))
 
@@ -225,7 +196,7 @@ describe('API functions', () => {
 
       assert.equal(result.length, 1)
       assert.equal(result[0].type, 'TOTAL')
-      assert.deepEqual(cached.mock.calls[0].arguments, [
+      assert.deepEqual(cached.mock.calls[0], [
         'https://api.football-data.org/v4/competitions/PL/standings',
         'test-token',
         3600000,
@@ -233,7 +204,7 @@ describe('API functions', () => {
     })
 
     it('should handle empty standings array', async () => {
-      mock.method(cache, 'cachedApiCall', async () => ({ standings: [] }))
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({ standings: [] }))
 
       const result = await api.getStandings('BL1')
 
@@ -241,7 +212,7 @@ describe('API functions', () => {
     })
 
     it('should handle undefined standings', async () => {
-      mock.method(cache, 'cachedApiCall', async () => ({}))
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({}))
 
       const result = await api.getStandings('SA')
 
@@ -255,7 +226,7 @@ describe('API functions', () => {
         { id: 57, name: 'Arsenal FC' },
         { id: 61, name: 'Chelsea FC' },
       ]
-      mock.method(cache, 'cachedApiCall', async () => ({ teams: mockTeams }))
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({ teams: mockTeams }))
 
       const result = await api.getTeamId('Arsenal', 'PL')
 
@@ -267,7 +238,7 @@ describe('API functions', () => {
         { id: 65, name: 'Manchester City FC' },
         { id: 66, name: 'Manchester United FC' },
       ]
-      mock.method(cache, 'cachedApiCall', async () => ({ teams: mockTeams }))
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({ teams: mockTeams }))
 
       const result = await api.getTeamId('city', 'PL')
 
@@ -276,7 +247,7 @@ describe('API functions', () => {
 
     it('should trim whitespace from team name', async () => {
       const mockTeams = [{ id: 86, name: 'Real Madrid CF' }]
-      mock.method(cache, 'cachedApiCall', async () => ({ teams: mockTeams }))
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({ teams: mockTeams }))
 
       const result = await api.getTeamId('  real madrid  ', 'PD')
 
@@ -285,7 +256,7 @@ describe('API functions', () => {
 
     it('should throw TEAM_NOT_FOUND when team does not exist', async () => {
       const mockTeams = [{ id: 1, name: 'Team A' }]
-      mock.method(cache, 'cachedApiCall', async () => ({ teams: mockTeams }))
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({ teams: mockTeams }))
 
       await assert.rejects(api.getTeamId('NonExistent', 'PL'), (error: unknown) => {
         assert.ok(error instanceof ApplicationError)
@@ -319,12 +290,14 @@ describe('API functions', () => {
           },
         ],
       }
-      const cached = mock.method(cache, 'cachedApiCall', async () => mockScorersResponse)
+      const cached = spyOn(cache, 'cachedApiCall').mockImplementation(
+        async () => mockScorersResponse,
+      )
 
       const result = await api.getScorers('PL')
 
       assert.deepEqual(result, mockScorersResponse)
-      assert.deepEqual(cached.mock.calls[0].arguments, [
+      assert.deepEqual(cached.mock.calls[0], [
         'https://api.football-data.org/v4/competitions/PL/scorers',
         'test-token',
         3600000,
@@ -334,7 +307,7 @@ describe('API functions', () => {
     })
 
     it('should show spinner during API call', async () => {
-      mock.method(cache, 'cachedApiCall', async () => ({ count: 0, scorers: [] }))
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({ count: 0, scorers: [] }))
 
       await api.getScorers('SA')
 
@@ -343,11 +316,14 @@ describe('API functions', () => {
     })
 
     it('should fetch scorers for different leagues', async () => {
-      const cached = mock.method(cache, 'cachedApiCall', async () => ({ count: 1, scorers: [] }))
+      const cached = spyOn(cache, 'cachedApiCall').mockImplementation(async () => ({
+        count: 1,
+        scorers: [],
+      }))
 
       await api.getScorers('BL1')
 
-      assert.deepEqual(cached.mock.calls[0].arguments, [
+      assert.deepEqual(cached.mock.calls[0], [
         'https://api.football-data.org/v4/competitions/BL1/scorers',
         'test-token',
         3600000,
@@ -359,7 +335,7 @@ describe('API functions', () => {
     it('should throw API_KEY_MISSING when no auth token and not in CI', async () => {
       const originalCi = process.env.CI
       try {
-        Object.assign(cfg, { authToken: undefined })
+        cfg.authToken = undefined
         delete process.env.CI
 
         await assert.rejects(api.getMatchday('PL'), (error: unknown) => {
@@ -385,7 +361,7 @@ describe('API functions', () => {
         errno: -3008,
         syscall: 'getaddrinfo',
       }
-      mock.method(cache, 'cachedApiCall', async () => {
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => {
         throw networkError
       })
 
@@ -405,7 +381,7 @@ describe('API functions', () => {
         errno: -3008,
         syscall: 'getaddrinfo',
       }
-      mock.method(cache, 'cachedApiCall', async () => {
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => {
         throw new TypeError('fetch failed', { cause: dnsError })
       })
 
@@ -425,7 +401,7 @@ describe('API functions', () => {
         errno: -3001,
         syscall: 'getaddrinfo',
       }
-      mock.method(cache, 'cachedApiCall', async () => {
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => {
         throw new TypeError('fetch failed', { cause: dnsError })
       })
 
@@ -439,7 +415,7 @@ describe('API functions', () => {
 
     it('should rethrow other errors unchanged', async () => {
       const customError = new ApplicationError(ErrorCode.API_RESPONSE_429)
-      mock.method(cache, 'cachedApiCall', async () => {
+      spyOn(cache, 'cachedApiCall').mockImplementation(async () => {
         throw customError
       })
 

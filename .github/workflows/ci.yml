@@ -1,0 +1,56 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun test
+        env:
+          TZ: America/Los_Angeles
+
+  binaries:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: ci
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-x64, runner: ubuntu-24.04 }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm }
+          - { target: linux-x64-musl, runner: ubuntu-24.04 }
+          - { target: linux-arm64-musl, runner: ubuntu-24.04-arm }
+          - { target: darwin-x64, runner: macos-15-intel }
+          - { target: darwin-arm64, runner: macos-15 }
+          - { target: windows-x64, runner: windows-2025 }
+          - { target: windows-arm64, runner: windows-11-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - name: Build and test the native executable
+        shell: bash
+        run: |
+          export ARTIFACT_DIR=dist
+          if [[ "${{ matrix.target }}" == *-musl ]]; then
+            docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e ARTIFACT_DIR \
+              -v "$PWD:/src" -w /src oven/bun:1.5.0-alpine sh -ec 'bun install --frozen-lockfile && bun test ./test/cli.test.ts'
+          else
+            bun install --frozen-lockfile
+            bun test ./test/cli.test.ts
+          fi
+          tar -czf soccer-go.tar.gz -C dist .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: soccer-go-${{ matrix.target }}
+          path: soccer-go.tar.gz

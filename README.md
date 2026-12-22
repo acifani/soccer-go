@@ -1,31 +1,23 @@
 # soccer-go
 
-**soccer-go** is a node command line application to gather soccer stats and results. Heavily inspired by [nba-go](https://github.com/xxhomey19/nba-go).
+**soccer-go** shows soccer results and stats in your terminal. Inspired by [nba-go](https://github.com/xxhomey19/nba-go).
 
 ## Install
 
-Requirements:
+Choose one distribution:
 
-- [Node.js](https://nodejs.org/en/) 22.22.2 or later, 24.15.0 or later, or 26 or later (`^22.22.2 || ^24.15.0 || >=26.0.0`).
-- [football-data](https://www.football-data.org/) API key, which can be obtained [here](https://www.football-data.org/client/register)
+- **Standalone executable.** Extract the archive for your OS and CPU and put the executable on your `PATH` as `soccer-go` (or `soccer-go.exe` on Windows). No runtime or package install is required. The CI workflow produces these archives on version tags and manual runs.
+- **npm.** Run `npm install -g soccer-go` with [Node.js](https://nodejs.org/) 22.22.2+, 24.15.0+ or 26+. This installs the `soccer-go` and `sgo` commands.
 
-You can install **soccer-go** with `npm` or `yarn`:
+Get a free [football-data.org API key](https://www.football-data.org/client/register) and set it in your shell:
 
-```
-$ npm i -g soccer-go
-or
-$ yarn global add soccer-go
-```
-
-And then set the API key
-
-```
-$ export SOCCER_GO_API_KEY=<your api key>
+```sh
+export SOCCER_GO_API_KEY=your_api_key
 ```
 
 ## Usage
 
-**soccer-go** can be launched globally by typing `soccer-go` or `sgo` in your terminal. It has two modes: **CLI** or **Visual**.
+Run `soccer-go` for interactive mode or pass a command. The examples use the short name `sgo`. If you installed the executable as `soccer-go`, use that name instead.
 
 ### Visual
 
@@ -140,34 +132,18 @@ Display the top goal scorers for a given league, including goals, assists, penal
 
 ## Development
 
-Use [Bun 1.5.0](https://bun.com/) for development. Run the CLI from source with Bun, or build the npm package for Node.js LTS.
+Use [Bun](https://bun.com/) 1.5.0.
 
 ```sh
 bun install --frozen-lockfile
-bun run start --help
-bun run build      # Compile the Node.js package
-bun run format
-bun run test       # Format, lint, type-check and run tests in an isolated home
-bun run test:node  # Verify the npm runtime
-bun run coverage
-bun run watch:test
+bun start --help
+bun run check
+bun test
+bun run build
 ```
 
-Both test runners use the same CommonJS output so the tests can mock module exports.
+`bun run build` writes a standalone executable for this machine to `dist/`. Native builds use experimental AOT compilation and trimming. Use `--mode standard` for the larger fallback or `--target bun-linux-arm64` to cross-compile without AOT.
 
-### Standalone executable
+`bun run build --npm` bundles the same source into `dist/soccer-go.cjs`. This is the only program file in the npm package. When Node is available, the CLI tests compare it with the executable.
 
-```sh
-bun run build:bin
-bun run smoke:bin dist/soccer-go-linux-x64  # Use the path printed by the build
-```
-
-Copy the executable to a matching system. It needs no Node.js, Bun or npm install.
-Set `SOCCER_GO_API_KEY` in your shell. The binary ignores local `.env` and Bun configuration files.
-
-Native builds use Bun's experimental AOT compiler and trimming. Use `--mode standard`
-for the larger fallback. Cross-builds use trimming alone, for example
-`bun run build:bin --target bun-darwin-arm64`. Target Linux, macOS or Windows on
-x64 or arm64. For Alpine, use a `-musl` Linux target.
-
-Run `bun run build && bun run measure:bin` to compare build sizes and startup times.
+For quick iterations, use `bun test src --watch`. Run `bun bench/cli.ts` to compare build sizes and startup times.

@@ -1,23 +1,27 @@
+import { test, afterAll, beforeAll } from 'bun:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { parseArgs, stripVTControlCharacters } from 'node:util'
+import { stripVTControlCharacters } from 'node:util'
 import { version } from '../package.json'
-import { seedAppCache, offlineEnv } from './standalone/fixtures'
+import { seedAppCache, offlineEnv } from './fixtures'
 
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: { node: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
-})
-const usage = 'bun run smoke:bin <binary> [--node lib/src/index.js]'
-if (values.help) {
-  console.log(usage)
-  process.exit(0)
-}
-assert.equal(positionals.length, 1, usage)
+import { buildStandalone, buildPackage } from '../build'
+
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sgo-smoke-'))
-const binary = path.join(root, path.basename(positionals[0]))
+let binary: string
+beforeAll(async () => {
+  for (let dir = root; dir !== path.dirname(dir); dir = path.dirname(dir)) {
+    assert(!fs.existsSync(path.join(dir, 'node_modules')), `Use a TMPDIR outside ${dir}`)
+  }
+  const { outfile } = await buildStandalone({ outdir: process.env.ARTIFACT_DIR ?? root })
+  binary = path.join(root, path.basename(outfile))
+  if (binary !== outfile) fs.copyFileSync(outfile, binary)
+}, 120000)
+
+afterAll(() => fs.rmSync(root, { recursive: true, force: true }))
+
 const normalize = (text: string) => stripVTControlCharacters(text).replace(/\r\n?/g, '\n').trim()
 
 async function smoke(command: string[]) {
@@ -28,7 +32,11 @@ async function smoke(command: string[]) {
   function check(args: string, code: number, ...expected: string[]) {
     const run = Bun.spawnSync([...command, ...args.split(' ')], { cwd: home, env, timeout: 10000 })
     const text = normalize(`${run.stdout}\n${run.stderr}`)
-    assert.equal(run.exitCode, process.platform === 'win32' ? code : code % 256, `${args}: ${text}`)
+    // Bun truncates exit codes to one byte, even on Windows.
+    assert(
+      run.exitCode === code || run.exitCode === code % 256,
+      `${args}: exit ${run.exitCode}: ${text}`,
+    )
     for (const part of expected) assert.ok(text.includes(part), `${args}: missing ${part}\n${text}`)
     assert.doesNotMatch(text, /Ouch|Font file|HOSTILE_PRELOAD_MARKER/)
     output.push(text)
@@ -85,7 +93,7 @@ async function smoke(command: string[]) {
       timeout: 5000,
       stderr: 'pipe',
     })
-    const text = await child.stdout.text()
+    const text = await new Response(child.stdout).text()
     assert.equal(await child.exited, 0)
     assert(requested, 'Expected a registry request')
     assert.match(text, /Manchester City/)
@@ -117,22 +125,14 @@ async function smoke(command: string[]) {
     assert.match(prompt, /Choose a league/)
     output.push(normalize(prompt))
   }
-  console.log(`${command[0]}: ${output.length} checks passed`)
   return output
 }
 
-try {
-  for (let dir = root; dir !== path.dirname(dir); dir = path.dirname(dir)) {
-    assert(!fs.existsSync(path.join(dir, 'node_modules')), `Use a TMPDIR outside ${dir}`)
-  }
-  fs.copyFileSync(positionals[0], binary)
-  fs.chmodSync(binary, 0o755)
+test('standalone CLI works without a runtime or installed packages', async () => {
   const output = await smoke([binary])
-  if (values.node) {
-    const node = Bun.which('node')
-    assert(node, 'Node is required for --node')
-    assert.deepEqual(output, await smoke([node, path.resolve(values.node)]))
+  const node = Bun.which('node')
+  // The official Bun image links "node" to Bun.
+  if (node && fs.realpathSync(node) !== process.execPath) {
+    assert.deepEqual(output, await smoke([node, await buildPackage(root)]))
   }
-} finally {
-  fs.rmSync(root, { recursive: true, force: true })
-}
+}, 60000)
