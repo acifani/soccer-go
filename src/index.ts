@@ -78,7 +78,7 @@ Example:
   ${styleText('green', 'sgo s SA')}    Print Serie A table
 `,
     )
-    .action((league) => commands.printStandings(league).catch(handleCommandError))
+    .action((league) => commands.printStandings(league))
 
   program
     .command('matchday')
@@ -94,9 +94,7 @@ Example:
   ${styleText('green', 'sgo m PL --details')} Print with additional details (referee)
 `,
     )
-    .action((league, opts) =>
-      commands.printMatchday(league, opts.details).catch(handleCommandError),
-    )
+    .action((league, opts) => commands.printMatchday(league, opts.details))
 
   program
     .command('scorers')
@@ -110,7 +108,7 @@ Example:
   ${styleText('green', 'sgo sc PL')}    Print Premier League top scorers
 `,
     )
-    .action((league) => commands.printScorers(league).catch(handleCommandError))
+    .action((league) => commands.printScorers(league))
 
   program
     .command('team')
@@ -129,12 +127,10 @@ Example:
   ${styleText('green', 'sgo t PD "real madrid" -p')}    Print Real Madrid players
 `,
     )
-    .action((league, team, opts) =>
-      commands.printTeam(team, opts, league).catch(handleCommandError),
-    )
+    .action((league, team, opts) => commands.printTeam(team, opts, league))
 
-  program.parse(process.argv)
-})()
+  await program.parseAsync(process.argv)
+})().catch(handleCommandError)
 
 process.on('uncaughtException', handleCommandError)
 

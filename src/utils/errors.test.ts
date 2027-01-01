@@ -215,7 +215,7 @@ describe('handleCommandError', () => {
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
     assert.match(String(consoleError.mock.calls[0].arguments[0]), /SOCCER_GO_API_KEY/)
-    assert.deepEqual(exit.mock.calls[0].arguments, [ErrorCode.API_KEY_MISSING])
+    assert.deepEqual(exit.mock.calls[0].arguments, [1])
   })
 
   it('should handle ApplicationError with TEAM_NOT_FOUND', () => {
@@ -224,7 +224,7 @@ describe('handleCommandError', () => {
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
     assert.match(String(consoleError.mock.calls[0].arguments[0]), /Arsenal/)
-    assert.deepEqual(exit.mock.calls[0].arguments, [ErrorCode.TEAM_NOT_FOUND])
+    assert.deepEqual(exit.mock.calls[0].arguments, [1])
   })
 
   it('should handle ApplicationError with API_RESPONSE_429', () => {
@@ -233,7 +233,7 @@ describe('handleCommandError', () => {
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
     assert.match(String(consoleError.mock.calls[0].arguments[0]), /too many requests/)
-    assert.deepEqual(exit.mock.calls[0].arguments, [ErrorCode.API_RESPONSE_429])
+    assert.deepEqual(exit.mock.calls[0].arguments, [1])
   })
 
   it('should handle ApplicationError with NETWORK_UNREACHABLE', () => {
@@ -242,7 +242,7 @@ describe('handleCommandError', () => {
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
     assert.match(String(consoleError.mock.calls[0].arguments[0]), /Could not contact/)
-    assert.deepEqual(exit.mock.calls[0].arguments, [ErrorCode.NETWORK_UNREACHABLE])
+    assert.deepEqual(exit.mock.calls[0].arguments, [1])
   })
 
   it('should handle generic Error with GENERIC code', () => {
@@ -251,7 +251,7 @@ describe('handleCommandError', () => {
 
     assert.throws(() => handleCommandError(error), /process.exit called/)
     assert.match(String(consoleError.mock.calls[0].arguments[0]), /Something broke/)
-    assert.deepEqual(exit.mock.calls[0].arguments, [ErrorCode.GENERIC])
+    assert.deepEqual(exit.mock.calls[0].arguments, [1])
   })
 
   it('should handle string error with GENERIC code', () => {
@@ -259,7 +259,7 @@ describe('handleCommandError', () => {
 
     assert.throws(() => handleCommandError('String error message'), /process.exit called/)
     assert.match(String(consoleError.mock.calls[0].arguments[0]), /String error message/)
-    assert.deepEqual(exit.mock.calls[0].arguments, [ErrorCode.GENERIC])
+    assert.deepEqual(exit.mock.calls[0].arguments, [1])
   })
 
   it('should format error message before logging for ApplicationError', () => {

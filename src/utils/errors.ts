@@ -113,16 +113,16 @@ export const formatErrorForPrinting = (code: ErrorCode, extraData?: string): str
 export const handleCommandError = (error: unknown): void => {
   if (error instanceof ApplicationError) {
     console.error(formatErrorForPrinting(error.code, error.extraData))
-    process.exit(error.code)
+    process.exit(1)
   }
 
   if (error instanceof Error) {
     console.error(formatErrorForPrinting(ErrorCode.GENERIC, error.message))
-    process.exit(ErrorCode.GENERIC)
+    process.exit(1)
   }
 
   if (typeof error === 'string') {
     console.error(formatErrorForPrinting(ErrorCode.GENERIC, error))
-    process.exit(ErrorCode.GENERIC)
+    process.exit(1)
   }
 }
