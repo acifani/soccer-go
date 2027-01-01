@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { after, describe, it } from 'node:test'
+import { afterAll, describe, it } from 'bun:test'
 import Cache from './Cache'
 
 const filePath = fs.mkdtempSync(path.join(os.tmpdir(), 'soccer-go-cache-'))
 
-after(() => {
+afterAll(() => {
   fs.rmSync(filePath, { recursive: true, force: true })
 })
 

@@ -3,13 +3,14 @@ import { JSONValue } from './CacheItem'
 import { getCacheDir } from '../utils/system-paths'
 import { ApplicationError, ErrorCode } from '../utils/errors'
 
-const cache = new Cache(getCacheDir())
+let cache: Cache | undefined
 
 export async function cachedApiCall(
   url: string,
   authToken: string | undefined,
   expiry: number,
 ): Promise<JSONValue> {
+  cache ??= new Cache(getCacheDir())
   const item = cache.get(url)
   if (item) {
     const age = Date.now() - item.date
@@ -43,8 +44,4 @@ export async function cachedApiCall(
   return data
 }
 
-process.on('exit', () => {
-  if (cache) {
-    cache.persist()
-  }
-})
+process.on('exit', () => cache?.persist())
