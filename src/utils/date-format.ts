@@ -1,11 +1,20 @@
 /**
+ * Gets the locale from the POSIX environment variables. Node.js reads them, but Bun does not.
+ */
+function getLocale(): string | undefined {
+  if (process.platform === 'win32') return undefined
+  const { LC_ALL, LC_MESSAGES, LANG } = process.env
+  return (LC_ALL || LC_MESSAGES || LANG)?.match(/^[a-z]{2,3}(_[A-Z]{2})?/)?.[0].replace('_', '-')
+}
+
+/**
  * Formats a date using the user's locale
  * Example (en-US): "Sun, May 10, 2026, 2:00 AM"
  * Example (de-DE): "So., 10. Mai 2026, 02:00"
  * Input: Date object from strings like "2022-02-10T19:48:37Z"
  */
 export function formatFixtureDate(date: Date): string {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(getLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -22,7 +31,7 @@ export function formatFixtureDate(date: Date): string {
  * Input: Date string like "2019-08-09"
  */
 export function formatPlayerDate(dateOfBirth: string): string {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(getLocale(), {
     month: '2-digit',
     day: '2-digit',
     year: 'numeric',

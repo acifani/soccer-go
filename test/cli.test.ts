@@ -61,6 +61,9 @@ async function smoke(command: string[]) {
   assert.doesNotMatch(standings, /Update available/)
   check('scorers PL', 0, '█', 'Erling Haaland', 'Mohamed Salah', 'Goals', 'Assists')
   check('matchday PL', 0, '█', 'Arsenal FC', 'Liverpool FC', 'Finished', 'Scheduled')
+  env.LC_ALL = 'de_DE.UTF-8'
+  if (process.platform !== 'win32') check('matchday PL', 0, '10. Jan. 2026')
+  delete env.LC_ALL
   check('team PL arsenal -f -p', 0, '█', 'Arsenal FC', 'Bukayo Saka', 'Position')
   check('standings ZZ', 1, 'Could not find league with code "ZZ".')
   check('team PL nonexistentteam -f -p', 1, 'Could not find team "nonexistentteam".')
