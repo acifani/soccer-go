@@ -134,6 +134,4 @@ Example:
 
 process.on('uncaughtException', handleCommandError)
 
-process.on('beforeExit', async () => {
-  await checkForUpdates(pkg)
-})
+process.once('beforeExit', () => checkForUpdates(pkg))
