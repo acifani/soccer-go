@@ -34,9 +34,10 @@ function stubFetch(handler: (url: string, init: RequestInit) => Promise<FakeResp
 }
 
 let cachedApiCall: CachedApiCall
+let home: string
 
 before(async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'soccer-go-cache-index-'))
+  home = fs.mkdtempSync(path.join(os.tmpdir(), 'soccer-go-cache-index-'))
   process.env.HOME = home
   process.env.TMPDIR = home
   ;({ cachedApiCall } = await import('./index.js'))
@@ -50,6 +51,12 @@ before(async () => {
 afterEach(() => {
   mock.restoreAll()
   mock.timers.reset()
+})
+
+describe('cache initialization', () => {
+  it('does not touch the filesystem on import', () => {
+    assert.deepEqual(fs.readdirSync(home), [])
+  })
 })
 
 describe('cachedApiCall', () => {
