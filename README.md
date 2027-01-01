@@ -1,31 +1,32 @@
 # soccer-go
 
-**soccer-go** is a node command line application to gather soccer stats and results. Heavily inspired by [nba-go](https://github.com/xxhomey19/nba-go).
+**soccer-go** shows soccer results and stats in your terminal. Inspired by [nba-go](https://github.com/xxhomey19/nba-go).
 
 ## Install
 
-Requirements:
+With [Node.js](https://nodejs.org/) 22.22.2 or later, 24.15.0 or later, or 26 or later (`^22.22.2 || ^24.15.0 || >=26.0.0`), install `soccer-go` from npm:
 
-- [Node.js](https://nodejs.org/en/) 22.22.2 or later, 24.15.0 or later, or 26 or later (`^22.22.2 || ^24.15.0 || >=26.0.0`).
-- [football-data](https://www.football-data.org/) API key, which can be obtained [here](https://www.football-data.org/client/register)
-
-You can install **soccer-go** with `npm` or `yarn`:
-
-```
-$ npm i -g soccer-go
-or
-$ yarn global add soccer-go
+```sh
+npm install -g soccer-go
 ```
 
-And then set the API key
+### Standalone executables (experimental)
 
-```
-$ export SOCCER_GO_API_KEY=<your api key>
+These run without Node.js, but rely on experimental Bun features and may not work on every system. Download from the [latest release](https://github.com/acifani/soccer-go/releases/latest), extract it and put `soccer-go` on your `PATH`.
+
+The executables are not signed, so macOS and Windows may warn about them or block them.
+
+### API key
+
+Get a free [football-data.org API key](https://www.football-data.org/client/register) and set it in your shell:
+
+```sh
+export SOCCER_GO_API_KEY=your_api_key
 ```
 
 ## Usage
 
-**soccer-go** can be launched globally by typing `soccer-go` or `sgo` in your terminal. It has two modes: **CLI** or **Visual**.
+Run `soccer-go` or `sgo` for interactive mode or pass a command. If you installed the executable as `soccer-go`, use that name instead.
 
 ### Visual
 
@@ -140,33 +141,19 @@ Display the top goal scorers for a given league, including goals, assists, penal
 
 ## Development
 
-Use the current [Node.js LTS](https://nodejs.org/en/about/previous-releases) release for development.
+Use [Bun](https://bun.com/)
 
-If you want to customize or contribute to this package, then running it locally from source is really easy.
-
-```
-$ git clone git@github.com:acifani/soccer-go.git
-$ cd soccer-go
-$ pnpm install
-```
-
-Now you can either run it in development mode
-
-```
-$ pnpm start
+```sh
+bun install --frozen-lockfile
+bun start --help
+bun run check
+bun test
+bun run build
+bun run build --npm
 ```
 
-Or build everything
+`bun run build` writes an experimental standalone executable for this machine to `dist/`, using Bun's AOT compilation and trimming. Add `--target bun-linux-arm64` to build a larger one for another platform, without AOT.
 
-```
-$ pnpm run build
-```
+`bun run build --npm` bundles the same source into `dist/soccer-go.cjs`. This is the only program file in the npm package. When Node is available, the CLI tests compare it with the executable.
 
-Run tests and check code quality
-
-```
-$ pnpm test            # Run all tests with linting
-$ pnpm run coverage    # Generate coverage report
-$ pnpm run lint        # Check code style
-$ pnpm run format      # Auto-format with Prettier
-```
+For quick iterations, use `bun test src --watch`. Run `bun bench/cli.ts` to measure the executable's size and compare its startup time with the npm bundle.
