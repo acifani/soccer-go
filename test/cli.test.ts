@@ -35,7 +35,8 @@ async function smoke(command: string[]) {
     assert.equal(run.exitCode, code, `${args}: ${text}`)
     for (const part of expected) assert.ok(text.includes(part), `${args}: missing ${part}\n${text}`)
     assert.doesNotMatch(text, /HOSTILE_PRELOAD_MARKER/)
-    output.push(text)
+    // On macOS, Bun formats dates with the system's locale data and Node.js with its own.
+    if (process.platform !== 'darwin' || !text.includes('│ Date ')) output.push(text)
     return text
   }
 
