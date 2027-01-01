@@ -126,6 +126,7 @@ Display the top goal scorers for a given league, including goals, assists, penal
 
 - `--fixtures`, `-f`: Print all the **games** played by the team in the current season
 - `--players`, `-p`: Show the current **squad**
+- `--details`, `-d`: Show additional fixture details (such as the referee) when used with `--fixtures`
 
 > Examples:
 >
