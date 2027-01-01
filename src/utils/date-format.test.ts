@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { afterEach, describe, it, mock } from 'node:test'
+import { afterEach, describe, it, setSystemTime } from 'bun:test'
 import { formatFixtureDate, formatPlayerDate, getDateWithOffset } from './date-format'
 
 describe('date-format utilities', () => {
@@ -37,7 +37,7 @@ describe('date-format utilities', () => {
 
   describe('getDateWithOffset', () => {
     afterEach(() => {
-      mock.timers.reset()
+      setSystemTime()
     })
 
     it('should return date N days in the past in YYYY-MM-DD format', () => {
@@ -57,10 +57,7 @@ describe('date-format utilities', () => {
 
     it('should add days on the UTC calendar across a DST change', () => {
       // The instant below is 2026-03-08T00:00Z, the US DST start day.
-      mock.timers.enable({
-        apis: ['Date'],
-        now: new Date('2026-03-07T16:00:00-08:00'),
-      })
+      setSystemTime(new Date('2026-03-07T16:00:00-08:00'))
 
       assert.equal(getDateWithOffset(0), '2026-03-08')
       assert.equal(getDateWithOffset(2), '2026-03-10')

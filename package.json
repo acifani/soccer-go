@@ -19,48 +19,27 @@
     "typescript"
   ],
   "files": [
-    "lib/src",
-    "lib/package.json"
+    "dist/soccer-go.cjs"
   ],
   "bin": {
-    "soccer-go": "lib/src/index.js",
-    "sgo": "lib/src/index.js"
+    "soccer-go": "dist/soccer-go.cjs",
+    "sgo": "dist/soccer-go.cjs"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "bun@1.5.0",
   "scripts": {
-    "clean": "rm -rf lib lib_test coverage",
-    "clean:lib": "rm -rf lib",
-    "format": "prettier --write \"src/**/*.ts\"",
-    "lint": "eslint src",
-    "prepack": "pnpm run clean:lib && pnpm run build",
-    "build": "tsc --pretty",
-    "build:test": "rm -rf lib_test && tsc -p tsconfig.test.json --pretty",
-    "test": "pnpm run lint && pnpm run build:test && node --test \"lib_test/src/**/*.test.js\"",
-    "coverage": "pnpm run build:test && node --test --experimental-test-coverage \"lib_test/src/**/*.test.js\"",
-    "watch": "tsc --pretty --watch",
-    "watch:test": "node --test --watch \"lib_test/src/**/*.test.js\"",
-    "start": "pnpm run build && node lib/src/index.js"
-  },
-  "dependencies": {
-    "@commander-js/extra-typings": "^15.1.0",
-    "@inquirer/prompts": "^9.0.0",
-    "cfonts": "^3.3.1",
-    "cli-table3": "^0.6.5",
-    "commander": "^15.1.0",
-    "nanospinner": "^1.2.2",
-    "update-check": "^1.5.4"
+    "start": "bun src/index.ts",
+    "build": "bun build.ts",
+    "prepack": "bun build.ts --npm",
+    "format": "bun fmt src test bench build.ts",
+    "check": "bun fmt --check src test bench build.ts && bun lint --max-warnings 0 src test bench build.ts && bun check --no-script"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@tsconfig/node22": "^22.0.8",
-    "@types/node": "^22.20.8",
-    "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-prettier": "^5.5.7",
-    "globals": "^17.15.0",
-    "prettier": "^3.10.2",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "@commander-js/extra-typings": "^15.1.0",
+    "@inquirer/prompts": "^9.0.0",
+    "@types/bun": "^1.5.0",
+    "cli-table3": "^0.6.5",
+    "commander": "^15.1.0",
+    "nanospinner": "^1.2.2"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"

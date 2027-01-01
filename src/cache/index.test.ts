@@ -2,55 +2,54 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { afterEach, before, describe, it, mock } from 'node:test'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  it,
+  mock,
+  setSystemTime,
+  spyOn,
+} from 'bun:test'
 import { ApplicationError, ErrorCode } from '../utils/errors'
+import { cachedApiCall } from './index'
 
-type FakeResponse = {
-  ok: boolean
-  status: number
-  json: () => Promise<unknown>
+const okResponse = (data: unknown, status = 200) => Response.json(data, { status })
+
+function errorResponse(status: number | null | undefined, message?: string) {
+  const response = Response.json({ message }, { status: status ?? 500 })
+  if (status == null) Object.defineProperty(response, 'status', { value: status })
+  return response
 }
 
-type CachedApiCall = (
-  url: string,
-  authToken: string | undefined,
-  expiry: number,
-) => Promise<unknown>
-
-const okResponse = (data: unknown, status = 200): FakeResponse => ({
-  ok: true,
-  status,
-  json: async () => data,
-})
-
-const errorResponse = (status: number, message?: string): FakeResponse => ({
-  ok: false,
-  status,
-  json: async () => ({ message }),
-})
-
-function stubFetch(handler: (url: string, init: RequestInit) => Promise<FakeResponse>) {
-  return mock.method(globalThis, 'fetch', handler)
+function stubFetch(handler: (url: string, init: RequestInit) => Promise<Response>) {
+  const fetchMock: typeof fetch = Object.assign(
+    async (input: string | URL | Request, init?: BunFetchRequestInit) =>
+      handler(String(input), init ?? {}),
+    { preconnect: () => {} },
+  )
+  return spyOn(globalThis, 'fetch').mockImplementation(fetchMock)
 }
 
-let cachedApiCall: CachedApiCall
 let home: string
 
-before(async () => {
+beforeAll(() => {
   home = fs.mkdtempSync(path.join(os.tmpdir(), 'soccer-go-cache-index-'))
-  process.env.HOME = home
-  process.env.TMPDIR = home
-  ;({ cachedApiCall } = await import('./index.js'))
-  // Registered after the cache module's own exit handler so the cache file
-  // is persisted before the temporary home is removed.
-  process.on('exit', () => {
-    fs.rmSync(home, { recursive: true, force: true })
-  })
+})
+
+afterAll(() => {
+  fs.rmSync(home, { recursive: true, force: true })
+})
+
+beforeEach(() => {
+  spyOn(os, 'homedir').mockImplementation(() => home)
 })
 
 afterEach(() => {
-  mock.restoreAll()
-  mock.timers.reset()
+  mock.restore()
+  setSystemTime()
 })
 
 describe('cache initialization', () => {
@@ -62,31 +61,31 @@ describe('cache initialization', () => {
 describe('cachedApiCall', () => {
   describe('cache hit scenarios', () => {
     it('should return cached data when cache is fresh', async () => {
-      mock.timers.enable({ apis: ['Date'], now: 1_700_000_000_000 })
+      setSystemTime(1_700_000_000_000)
       const cachedData = { fixtures: [{ id: 1 }] }
       const fetchMock = stubFetch(async () => okResponse(cachedData))
 
       const first = await cachedApiCall('https://api.example.com/fresh', 'token', 5000)
-      mock.timers.tick(1000)
+      setSystemTime(1_700_000_000_000 + 1000)
       const result = await cachedApiCall('https://api.example.com/fresh', 'token', 5000)
 
       assert.deepEqual(first, cachedData)
       assert.deepEqual(result, cachedData)
-      assert.equal(fetchMock.mock.callCount(), 1)
+      assert.equal(fetchMock.mock.calls.length, 1)
     })
 
     it('should return cached data when just under expiry time', async () => {
-      mock.timers.enable({ apis: ['Date'], now: 1_700_000_000_000 })
+      setSystemTime(1_700_000_000_000)
       const cachedData = { standings: [] }
       const expiry = 3600000
 
       const fetchMock = stubFetch(async () => okResponse(cachedData))
       await cachedApiCall('https://api.example.com/just-under', 'token', expiry)
-      mock.timers.tick(expiry - 1000)
+      setSystemTime(1_700_000_000_000 + expiry - 1000)
       const result = await cachedApiCall('https://api.example.com/just-under', 'token', expiry)
 
       assert.deepEqual(result, cachedData)
-      assert.equal(fetchMock.mock.callCount(), 1)
+      assert.equal(fetchMock.mock.calls.length, 1)
     })
   })
 
@@ -100,15 +99,15 @@ describe('cachedApiCall', () => {
 
       assert.deepEqual(result, apiData)
       assert.deepEqual(cached, apiData)
-      assert.deepEqual(fetchMock.mock.calls[0].arguments, [
+      assert.deepEqual(fetchMock.mock.calls[0], [
         'https://api.example.com/empty',
         { headers: { 'X-Auth-Token': 'mytoken' } },
       ])
-      assert.equal(fetchMock.mock.callCount(), 1)
+      assert.equal(fetchMock.mock.calls.length, 1)
     })
 
     it('should fetch from API when cache is expired', async () => {
-      mock.timers.enable({ apis: ['Date'], now: 1_700_000_000_000 })
+      setSystemTime(1_700_000_000_000)
       const expiry = 5000
       let call = 0
       const fetchMock = stubFetch(async () =>
@@ -116,12 +115,12 @@ describe('cachedApiCall', () => {
       )
 
       const first = await cachedApiCall('https://api.example.com/expired', 'token', expiry)
-      mock.timers.tick(expiry + 1000)
+      setSystemTime(1_700_000_000_000 + expiry + 1000)
       const second = await cachedApiCall('https://api.example.com/expired', 'token', expiry)
 
       assert.deepEqual(first, { old: 'data' })
       assert.deepEqual(second, { new: 'data' })
-      assert.equal(fetchMock.mock.callCount(), 2)
+      assert.equal(fetchMock.mock.calls.length, 2)
     })
 
     it('should include auth token in API request headers', async () => {
@@ -129,7 +128,7 @@ describe('cachedApiCall', () => {
 
       await cachedApiCall('https://api.example.com/auth-header', 'my-secret-token', 1000)
 
-      assert.deepEqual(fetchMock.mock.calls[0].arguments[1], {
+      assert.deepEqual(fetchMock.mock.calls[0][1], {
         headers: { 'X-Auth-Token': 'my-secret-token' },
       })
     })
@@ -203,7 +202,7 @@ describe('cachedApiCall', () => {
     })
 
     it('should throw API_RESPONSE_500 when statusCode is null', async () => {
-      stubFetch(async () => errorResponse(0))
+      stubFetch(async () => errorResponse(null))
 
       await assert.rejects(
         cachedApiCall('https://api.example.com/error-status-null', 'token', 1000),
@@ -216,7 +215,7 @@ describe('cachedApiCall', () => {
     })
 
     it('should throw API_RESPONSE_500 when statusCode is undefined', async () => {
-      stubFetch(async () => errorResponse(0))
+      stubFetch(async () => errorResponse(undefined))
 
       await assert.rejects(
         cachedApiCall('https://api.example.com/error-status-undefined', 'token', 1000),
@@ -234,7 +233,7 @@ describe('cachedApiCall', () => {
       await assert.rejects(cachedApiCall('https://api.example.com/no-cache-error', 'token', 1000))
       await assert.rejects(cachedApiCall('https://api.example.com/no-cache-error', 'token', 1000))
 
-      assert.equal(fetchMock.mock.callCount(), 2)
+      assert.equal(fetchMock.mock.calls.length, 2)
     })
   })
 
@@ -309,7 +308,7 @@ describe('cachedApiCall', () => {
 
       await cachedApiCall('https://api.example.com/token-undefined', undefined, 1000)
 
-      assert.deepEqual(fetchMock.mock.calls[0].arguments[1], {
+      assert.deepEqual(fetchMock.mock.calls[0][1], {
         headers: { 'X-Auth-Token': '' },
       })
     })
@@ -319,7 +318,7 @@ describe('cachedApiCall', () => {
 
       await cachedApiCall('https://api.example.com/token-empty', '', 1000)
 
-      assert.deepEqual(fetchMock.mock.calls[0].arguments[1], {
+      assert.deepEqual(fetchMock.mock.calls[0][1], {
         headers: { 'X-Auth-Token': '' },
       })
     })
