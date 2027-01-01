@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { stripVTControlCharacters } from 'node:util'
-import cfonts from 'cfonts'
 import * as api from '../api'
+import * as title from '../utils/title'
 import { printTeam } from './team'
 
 describe('printTeam', () => {
@@ -14,7 +14,7 @@ describe('printTeam', () => {
         name: 'Arsenal FC',
         coach: { name: 'Mikel Arteta', contract: { start: null, until } },
       }))
-      t.mock.method(cfonts, 'say', () => {})
+      t.mock.method(title, 'printTitle', () => {})
       const log = t.mock.method(console, 'log', () => {})
 
       await printTeam('arsenal', {}, 'PL')

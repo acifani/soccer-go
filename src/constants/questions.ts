@@ -1,7 +1,7 @@
 import { search, select, input, checkbox } from '@inquirer/prompts'
-import cfonts from 'cfonts'
 import { leagueCodes } from './leagues'
 import { TeamOptions } from '../commands/team'
+import { printBanner } from '../utils/title'
 
 type Answers =
   | {
@@ -16,11 +16,7 @@ type Answers =
     }
 
 export async function questions(): Promise<Answers> {
-  cfonts.say('SOCCER-GO', {
-    font: 'tiny',
-    colors: ['green'],
-    space: false,
-  })
+  printBanner()
 
   // League selection with search
   const league = await search({

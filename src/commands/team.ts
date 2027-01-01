@@ -1,4 +1,3 @@
-import cfonts from 'cfonts'
 import { styleText } from 'node:util'
 import * as api from '../api'
 import { Fixture, FixtureDetails, Player, Team } from '../models'
@@ -7,6 +6,7 @@ import {
   FixturesTableBuilder,
   PlayersTableBuilder,
 } from '../tableBuilders'
+import { printTitle } from '../utils/title'
 
 export interface TeamOptions {
   players?: boolean
@@ -21,7 +21,7 @@ export const printTeam = async (
 ): Promise<void> => {
   const team = await fetchTeam(teamName, leagueCode)
 
-  cfonts.say(team.shortName || team.name)
+  printTitle(team.shortName || team.name)
   printTeamDetails(team)
 
   if (options.fixtures) {

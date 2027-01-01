@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, it, mock } from 'node:test'
 import * as api from '../api'
-import cfonts from 'cfonts'
 import * as leagues from '../constants/leagues'
 import { FixturesTableBuilder } from '../tableBuilders'
+import * as title from '../utils/title'
 import { printMatchday } from './fixtures'
 
 describe('printMatchday', () => {
   let consoleLog: ReturnType<typeof mock.method>
   let fixtureBuilder: ReturnType<typeof mock.method>
   let getLeagueByCode: ReturnType<typeof mock.method>
-  let say: ReturnType<typeof mock.method>
+  let printTitle: ReturnType<typeof mock.method>
   let leagueName: string
   let leagueCode: string
   let fixtures: unknown[]
@@ -38,7 +38,7 @@ describe('printMatchday', () => {
     ]
 
     consoleLog = mock.method(console, 'log', () => {})
-    say = mock.method(cfonts, 'say', () => {})
+    printTitle = mock.method(title, 'printTitle', () => {})
     getLeagueByCode = mock.method(leagues, 'getLeagueByCode', () => ({
       name: leagueName,
       code: leagueCode,
@@ -60,7 +60,7 @@ describe('printMatchday', () => {
 
     assert.deepEqual(getLeagueByCode.mock.calls[0].arguments, ['PL'])
     assert.deepEqual(getMatchday.mock.calls[0].arguments, ['PL'])
-    assert.deepEqual(say.mock.calls[0].arguments, ['Premier League'])
+    assert.deepEqual(printTitle.mock.calls[0].arguments, ['Premier League'])
     assert.equal(fixtureBuilder.mock.callCount(), 1)
     assert.equal(fixtureBuilder.mock.calls[0].arguments[0], fixtures)
     assert.deepEqual(consoleLog.mock.calls[0].arguments, ['table output'])
@@ -75,14 +75,14 @@ describe('printMatchday', () => {
     assert.deepEqual(getLeagueByCode.mock.calls[0].arguments, ['PD'])
   })
 
-  it('should display league name with cfonts', async () => {
+  it('should display league name as a title', async () => {
     leagueName = 'La Liga'
     leagueCode = 'PD'
     mock.method(api, 'getMatchday', async () => [])
 
     await printMatchday('PD')
 
-    assert.deepEqual(say.mock.calls[0].arguments, ['La Liga'])
+    assert.deepEqual(printTitle.mock.calls[0].arguments, ['La Liga'])
   })
 
   it('should build table and print it', async () => {

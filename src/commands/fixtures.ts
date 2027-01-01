@@ -1,13 +1,13 @@
-import cfonts from 'cfonts'
 import * as api from '../api'
 import { getLeagueByCode } from '../constants/leagues'
 import { Fixture, FixtureDetails } from '../models'
 import { FixturesTableBuilder, FixtureDetailsTableBuilder } from '../tableBuilders'
+import { printTitle } from '../utils/title'
 
 export const printMatchday = async (leagueCode: string, showDetails = false): Promise<void> => {
   const league = getLeagueByCode(leagueCode)
   const fixturesData = await api.getMatchday(league.code)
-  cfonts.say(league.name)
+  printTitle(league.name)
 
   if (showDetails) {
     const table = new FixtureDetailsTableBuilder().buildTable(fixturesData, FixtureDetails)
